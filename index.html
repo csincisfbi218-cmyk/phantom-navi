@@ -259,6 +259,8 @@ const ST={
  ze:{n:'Phantom BREAK ジ・エンド',s:'最上位ZONE 継続率約61%',b:0}
 };
 // 当たりボタン: k=種類, ball=払出, to=移行先, g=振分グループ(1500か否か)
+const PS={w:{l:'右上の小ウィンドウがいつもと違う',lv:2},pu:{l:'左上のゲーム数カウンターが紫',lv:2},n3:{l:'ノイズ3回／強ノイズ',lv:2},n2:{l:'ノイズ2回',lv:1},dg:{l:'おみくじにデス・ガン',lv:1}};
+const psBtns=()=>`<div class="psg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${Object.entries(PS).map(([k,v])=>`<button class="btn s ${v.lv===2?'w':''}" data-ps="${k}" style="text-align:left;line-height:1.35">${v.l}<br><small style="opacity:.8">${v.lv===2?'滞在濃厚':'滞在チャンス'}</small></button>`).join('')}</div>`;
 const HB={
  normal:[{k:'n1500',l:'1500',d:'10R → vsキリト',ball:1500,to:'zk',big:1},{k:'n450',l:'450',d:'3R → BoB予選',ball:450,to:'bob'},{k:'n300',l:'300',d:'LT突入 → BoB予選',ball:300,to:'bob'},{k:'n300x',l:'300',d:'LT非突入 → 通常',ball:300,to:'normal',warn:40}],
  bob:[{k:'b1500z',l:'1500',d:'→ vsキリトへ',ball:1500,to:'zk',big:1},{k:'b1500',l:'1500',d:'BoB予選 継続',ball:1500,to:'bob',big:1},{k:'b300',l:'300',d:'BoB予選 継続',ball:300,to:'bob'},{k:'end',l:'LT終了',d:'通常時へ',to:'normal',warn:12.5,end:1}],
@@ -273,7 +275,8 @@ const HN=[
  {g:'トロフィー',it:[{id:'t1',l:'銅',e:{min:2},d:'設定2以上'},{id:'t2',l:'銀',e:{min:4},d:'設定4以上'},{id:'t3',l:'金',e:{min:4},d:'設定4以上＋α'},{id:'t4',l:'ゼブラ',e:{min:5},d:'設定5以上'},{id:'t5',l:'虹',e:{eq:6},d:'設定6'}]},
  {g:'LTリザルト画面',it:[{id:'r1',l:'休息',e:{min:2},d:'設定2以上'},{id:'r2',l:'明日奈',e:{min:4},d:'設定4以上'},{id:'r3',l:'夏祭り',e:{eq:6},d:'設定6'},{id:'r4',l:'詩乃',e:{w:1},d:'高設定(強)'},{id:'r5',l:'シノン',e:{w:1},d:'高設定(弱)'},{id:'r6',l:'シノン＆キリト①',e:{w:1},d:'設定5(弱)'},{id:'r7',l:'シノン＆キリト②',e:{w:1},d:'偶数(弱)'}]},
  {g:'初回BONUS履歴のキャラ',it:[{id:'c1',l:'和人',e:{min:2},d:'設定2以上'},{id:'c2',l:'詩乃',e:{min:4},d:'設定4以上'},{id:'c3',l:'明日奈',e:{eq:6},d:'設定6'},{id:'c4',l:'シノン',e:{w:1},d:'偶数設定'},{id:'c5',l:'キリト',e:{w:1},d:'設定5'},{id:'c6',l:'デス・ガン',e:{not:[4]},d:'設定4否定'}]},
- {g:'CHECK-SIX演出',it:[{id:'x1',l:'色反転ver.',e:{w:1},d:'高設定'},{id:'x2',l:'ムービーver.',e:{w:1},d:'高設定期待'}]}
+ {g:'CHECK-SIX演出',it:[{id:'x1',l:'色反転ver.',e:{w:1},d:'高設定'},{id:'x2',l:'ムービーver.',e:{w:1},d:'高設定期待'}]},
+{g:'演出・映像（示唆内容は未公表）',it:[{id:'m1',l:'BoB予選ムービー「第3回」が赤',e:{w:1},d:'設定示唆'},{id:'m2',l:'vsデス・ガン キリト反撃映像',e:{w:1},d:'設定示唆'},{id:'m3',l:'vsデス・ガン 銃破壊映像',e:{w:1},d:'設定示唆'}]}
 ];
 const HALL=HN.flatMap(g=>g.it.map(i=>({...i,g:g.g})));
 const HID=Object.fromEntries(HALL.map(h=>[h.id,h]));
@@ -401,18 +404,20 @@ function playView(){
  let warn='';
  if(s.warn){warn=`<div class="card warn"><h2>即ヤメ注意</h2>
   <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="pc">約${s.warn.p}%</div><div style="font-size:14px">${s.warn.k}にPHANTOMモードへ移行する確率。<br>当たれば上位LT（BoB FINALS）直行のチャンスです。</div></div>
-  <p style="margin:10px 0 6px;font-weight:700">通常画面に戻ったとき、右上の小ウィンドウは？</p>
-  <div class="row" style="margin-top:0"><button class="btn w" data-ph="1">いつもと違う</button><button class="btn" data-ph="0">いつも通り</button></div></div>`}
- else if(s.phantom&&s.state==='normal'){warn=`<div class="card ok"><h2 style="color:var(--tl)">PHANTOMモード期待中</h2><p style="margin:0;font-size:15px">この状態で450個を引くとBoB FINALSへ直行します（1500個はvsキリトへ）。ヤメるのは様子を見てからに。</p><div class="row"><button class="btn s" data-ph="0">期待を解除</button></div></div>`}
+  <p style="margin:10px 0 6px;font-weight:700">通常画面に戻ったら、このサインをチェック</p>
+  ${psBtns()}
+  <div class="row" style="margin-top:6px"><button class="btn" data-ph="0">どれも出ていない</button></div></div>`}
+ else if(s.phantom&&s.state==='normal'){warn=`<div class="card ok"><h2 style="color:var(--tl)">PHANTOMモード期待中</h2><p style="margin:0;font-size:15px">${s.psig&&s.psig.length?'見たサイン：<b>'+esc(PS[s.psig[s.psig.length-1].k].l)+'</b><br>':''}この状態で450個を引くとBoB FINALSへ直行します（1500個はvsキリトへ）。ヤメるのは様子を見てからに。</p><div class="row"><button class="btn s" data-ph="0">期待を解除</button></div></div>`}
  const morning=s.morning&&t.R<400?`<div class="card"><h2>朝イチチェックリスト</h2><div class="chk">
   <div><span>33回転目のCHECK-SIXランプ ${s.hints.some(x=>x.id==='lr'||x.id==='lg')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button></div>
   <div><span>メニューの初回BONUS履歴キャラを確認 ${s.hints.some(x=>x.id[0]==='c')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-go="judge">記録へ</button></div>
-  <div><span>ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div></div></div>`:'';
+  <div><span>ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div>
+  <div><span>左上のゲーム数カウンターが紫、ノイズ3回・強ノイズならPHANTOMモード濃厚</span></div></div></div>`:'';
  const log=[...s.hits].reverse().slice(0,12).map(h=>{const b=Object.values(HB).flat().find(x=>x.k===h.k);return `<div><span>${h.k==='end'?'LT終了':ST[h.from].n.replace('Phantom BREAK ','')+'　<b>'+h.ball+'</b>個'}${h.r!=null?'（'+h.r+'回転）':''}</span><span>${hm(h.t)}</span></div>`}).join('');
  return `${warn}<div class="card">${lamp}${s.state==='normal'&&s.seg?invPanel(s):''}${route}
   <div class="state"><div><b>${st.n}</b><small>${st.s}${s.state==='normal'?'　当たったら出玉のボタンをタップ':''}</small></div>${bul}</div>
   <div class="hits">${btns}</div>
-  ${s.state==='normal'?`<label class="tog" style="margin-top:10px"><input type="checkbox" id="ph" ${s.phantom?'checked':''}> PHANTOMモード期待中（450個 → BoB FINALS直行）</label>`:''}
+  ${s.state==='normal'?`<label class="tog" style="margin-top:10px"><input type="checkbox" id="ph" ${s.phantom?'checked':''}> PHANTOMモード期待中（450個 → BoB FINALS直行）</label>${!s.warn&&!s.phantom?`<details class="psd" style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--tl)">PHANTOMモードのサインを見たらタップ</summary>${psBtns()}</details>`:''}`:''}
   <div class="row"><button class="btn" id="undo">1つ戻す</button><button class="btn" data-go="judge">示唆を記録</button><button class="btn" id="rst" style="margin-left:auto;color:var(--rd)">リセット</button></div></div>
   ${morning}
   <div class="card"><h2>記録ログ</h2><div class="log">${log||'<p class="note">まだ当たりはありません</p>'}</div>
@@ -438,7 +443,7 @@ function judgeView(){
   <div class="kv"><div><label>推定出玉率</label><b>${t.rate.toFixed(1)}%</b></div><div><label>弱い示唆</label><b style="font-size:16px">${t.wk.length?t.wk.map(h=>esc(h.d)).join('・'):'なし'}</b></div></div>
   <p class="note">数値は初当り確率と通常時の振分（1500／450／300）から計算しています。設定1と2はほぼ差がなく、1日の記録では見分けられません。決め手は下の濃厚系示唆です。設定2・4・5の振分は未公表のため推定値です。</p></div>
   <div class="card"><h2>示唆を記録（もう一度タップで取り消し）</h2>${hints}
-  <p class="note">フェアスタおみくじ・ゼロゲージコインは内容が判明したらアップデートで追加します。</p></div>`;
+  <p class="note">フェアスタおみくじ・追撃おみくじのキャラ別の示唆と、ゼロゲージコインの種類は、内容が判明したらアップデートで追加します。客待ちデモの右上に「ON」が出ている店は、トロフィーの出方をホールが変えています（店舗カスタマイズ）。</p></div>`;
 }
 
 function distView(){
@@ -622,6 +627,7 @@ document.addEventListener('click',e=>{
   s.cnt=r;if(s.pm==='stock'){s.ls=l;s.lc=''}else if(s.pm==='cash'){s.lc=l;s.ls=''}else{s.lc='';s.ls=''}
   closeM();hit(HB.normal[+b.dataset.hok]);return}
  if(b.dataset.hint){addHint(b.dataset.hint);return}
+ if(b.dataset.ps){const s=S();const g=PS[b.dataset.ps];s.psig=s.psig||[];s.psig.push({k:b.dataset.ps,t:Date.now()});s.phantom=true;s.warn=null;save();render();toast(g.lv===2?'PHANTOMモード濃厚！ヤメ厳禁':'滞在の可能性アップ。様子を見てから判断を');return}
  if(b.dataset.ph!=null){const s=S();s.phantom=b.dataset.ph==='1';s.warn=null;save();render();toast(s.phantom?'PHANTOMモード濃厚！ヤメ厳禁':'通常の見た目。判断はお任せ');return}
  if(b.dataset.copy){copy($(b.dataset.copy).textContent);return}
  if(b.dataset.cp){const x=D.sessions.find(y=>String(y.id)===b.dataset.cp);if(x)copy(exportCode(x),'連携コードをコピー');return}

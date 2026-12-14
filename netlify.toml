@@ -1,0 +1,35 @@
+# PHANTOM NAVI の Netlify 設定
+# ビルドは不要。リポジトリのルートをそのまま公開します。
+[build]
+  publish = "."
+
+# index.html は毎回最新を確認させる（アップデートがすぐ届くように）
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# マニフェストも更新を反映しやすく
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
+
+# アイコンは長めにキャッシュ（変えるときはファイル名を変える）
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# 検索エンジンに載せない（購入者向けのアプリなので）
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

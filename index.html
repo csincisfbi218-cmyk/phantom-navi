@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PHANTOM NAVI">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>パチ太郎 PHANTOM NAVI</title>
+<meta name="claude:search" content="パチンコ機種「eソードアート・オンライン ファントム・バレット」専用の実戦記録・設定推測アプリ。当たりの振分をワンタップで記録し、設定1否定チェック、示唆の記録と図鑑、即ヤメ警告、振分運の集計、収支アプリ向けの連携コード出力ができる。データランプ風のLED表示と、照準をモチーフにした暗いガンメタル調のデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07090c;--pn:#10151b;--pn2:#18212a;--ln:#2b3946;--ink:#eaf2f5;--mut:#8796a3;--tl:#3fe0cc;--sd:#e9bb63;--rd:#ff4359;--mg:#d45cff;--led:#ff6a3d;--ac:var(--tl);--acg:#3fe0cc55}
+body[data-st=zk]{--ac:#e9bb63;--acg:#e9bb6355}
+body[data-st=fin]{--ac:#ffd36b;--acg:#ffd36b66}
+body[data-st=zd]{--ac:#ff4359;--acg:#ff435966}
+body[data-st=ze]{--ac:#d45cff;--acg:#d45cff66}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom));min-height:100vh;
+background:radial-gradient(120% 60% at 50% -10%,#3a2a1499,transparent 60%),radial-gradient(80% 50% at 100% 30%,var(--acg),transparent 70%),linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 4px,linear-gradient(90deg,#3fe0cc0a 1px,transparent 1px) 0 0/32px 32px,linear-gradient(#3fe0cc0a 1px,transparent 1px) 0 0/32px 32px,var(--bg);background-attachment:fixed;transition:background .6s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:0;min-height:44px;transition:transform .08s,filter .2s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,textarea,select{background:#05080b;border:1px solid var(--ln);padding:10px 12px;font-size:16px;width:100%;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.mono{font-family:"Share Tech Mono",ui-monospace,monospace}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+@font-face{font-family:DSEG;src:url(https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2) format("woff2");font-display:swap}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes shine{0%{background-position:-150% 0}60%,100%{background-position:250% 0}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes blink{50%{background:#ff435933}}
+
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--ln);background:linear-gradient(180deg,#000a,transparent)}
+header .wrap{padding-top:16px;padding-bottom:16px;display:flex;align-items:center;gap:14px}
+.scope{width:58px;height:58px;flex:none;position:relative}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.scope .r{animation:spin 14s linear infinite}
+.brand b{display:block;font:700 26px/1 "Chakra Petch",sans-serif;background:linear-gradient(90deg,var(--ink),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+.brand small{color:var(--sd);font-weight:700}
+.hdr-st{margin-left:auto;text-align:right;font:12px "Share Tech Mono",monospace;color:var(--ac)}
+.hdr-st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);margin-right:6px;animation:pulse 1.6s infinite}
+
+main{padding-top:14px}
+.card{position:relative;background:linear-gradient(160deg,#141b22ee,#0c1116ee);border:1px solid var(--ln);padding:16px;margin-bottom:14px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));box-shadow:inset 0 1px 0 #ffffff0d}
+.card::before,.card::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none}
+.card::before{left:0;top:0;border-left:2px solid var(--ac);border-top:2px solid var(--ac)}
+.card::after{right:0;bottom:0;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac)}
+.card h2{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:16px;height:16px;flex:none;background:radial-gradient(circle,var(--ac) 0 2px,transparent 3px),conic-gradient(from 45deg,var(--ac) 0 10%,transparent 0 25%,var(--ac) 0 35%,transparent 0 50%,var(--ac) 0 60%,transparent 0 75%,var(--ac) 0 85%,transparent 0);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0 3px,transparent 3px 5px,#000 5px 8px);mask:radial-gradient(circle,#000 0 3px,transparent 3px 5px,#000 5px 8px)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+
+.lamp{position:relative;background:linear-gradient(180deg,#020203,#0a0605);border:1px solid #33241d;padding:14px 10px 12px;display:grid;grid-template-columns:1.3fr 1fr .8fr 1fr;gap:6px;box-shadow:inset 0 0 30px #000,0 0 0 4px #0c0d0f,0 0 0 5px #2a2f35}
+.lamp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 3px,#0004 3px 4px);pointer-events:none}
+.lamp div{text-align:center}
+.lamp label{display:block;font-size:11px;color:#9a7f70;margin-bottom:2px}
+.lamp .v,.lamp input{font:28px/1.15 DSEG,"Share Tech Mono",monospace;color:var(--led);text-shadow:0 0 6px #ff6a3dcc,0 0 18px #ff3d1d66}
+.lamp .v.s{font-size:19px;line-height:1.6}
+.lamp input{background:transparent;border:0;border-bottom:1px dashed #6a3b2e;padding:0;text-align:center;clip-path:none}
+.lamp input::placeholder{color:#3a1a12}
+
+.route{display:flex;align-items:center;margin:14px 0 4px}
+.route div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#56636e;text-align:center;line-height:1.2;position:relative}
+.route div::before{content:"";position:absolute;top:8px;right:50%;width:100%;height:2px;background:#26313b;z-index:0}
+.route div:first-child::before{display:none}
+.route i{width:18px;height:18px;transform:rotate(45deg);border:2px solid #34414c;background:#0b1015;position:relative;z-index:1}
+.route .v i{border-color:var(--sd);background:#3a2c10}
+.route .v{color:#b99a5e}
+.route .v::before,.route .c::before{background:linear-gradient(90deg,var(--sd),var(--ac))}
+.route .c i{border-color:var(--ac);background:var(--ac);box-shadow:0 0 12px var(--ac),0 0 26px var(--acg)}
+.route .c{color:var(--ac);font-weight:700}
+
+.state{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px;padding:12px 14px;background:linear-gradient(90deg,var(--acg),transparent 70%);border-left:3px solid var(--ac)}
+.state b{font:900 22px/1.15 "Zen Kaku Gothic New",sans-serif;color:var(--ink);text-shadow:0 0 14px var(--acg)}
+.state small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.bul{display:flex;gap:5px;align-items:flex-end}
+.bul svg{width:13px;height:38px;filter:drop-shadow(0 0 4px #e9bb6388)}
+
+.hits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hb{position:relative;overflow:hidden;background:linear-gradient(150deg,#1d2731,#121920);border:1px solid var(--ln);padding:12px 12px 10px;text-align:left;min-height:82px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.hb::after{content:"";position:absolute;right:10px;bottom:10px;width:22px;height:22px;border:1px solid #ffffff22;border-radius:50%;background:radial-gradient(circle,#ffffff33 0 1.5px,transparent 2px)}
+.hb b{display:block;font:700 30px/1 "Chakra Petch",sans-serif;color:var(--ink)}
+.hb b small{font-size:13px;font-weight:600;color:var(--mut);margin-left:3px}
+.hb span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.hb.big{border-color:#8a6a2a;background:linear-gradient(110deg,transparent 30%,#fff2 45%,transparent 60%) no-repeat,linear-gradient(150deg,#4a3714,#1d1a12);background-size:300% 100%,auto;animation:shine 3.2s infinite}
+.hb.big b{color:var(--sd);text-shadow:0 0 14px #e9bb6388}
+.hb.end{border-color:#6a2a33;background:linear-gradient(150deg,#341820,#1a0f13)}
+.hb.end b{color:var(--rd);font-size:22px}
+.burst{position:fixed;left:50%;top:42%;font:700 54px/1 "Chakra Petch",sans-serif;color:var(--sd);text-shadow:0 0 20px #e9bb63,0 0 40px #e9bb6388;pointer-events:none;z-index:50;animation:rise 1.1s ease-out forwards}
+.burst.s{color:var(--ink);font-size:40px;text-shadow:0 0 16px var(--ac)}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:#18212a;border:1px solid var(--ln);padding:8px 16px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn.p{background:linear-gradient(90deg,var(--tl),#2bb3a3);color:#04221f;border-color:var(--tl);font-weight:700}
+.btn.w{background:linear-gradient(90deg,var(--rd),#c42a40);color:#fff;border-color:var(--rd);font-weight:700}
+.btn.s{min-height:38px;padding:4px 12px;font-size:14px}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
+.tog input{width:22px;height:22px;accent-color:var(--ac);clip-path:none}
+
+.warn{border:1px solid var(--rd);background:repeating-linear-gradient(135deg,#2a0f15 0 16px,#1a0a0f 16px 32px);animation:blink 1.4s infinite}
+.warn::before,.warn::after{border-color:var(--rd)}
+.warn h2{color:var(--rd);font-size:20px}
+.warn .pc{font:700 52px/1 "Chakra Petch",sans-serif;color:var(--rd);text-shadow:0 0 18px #ff4359aa}
+.ok{border-color:var(--tl);background:linear-gradient(160deg,#0f2b28ee,#0c1116ee)}
+.chk{display:grid;gap:8px}
+.chk>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#ffffff06;border-left:2px solid var(--ac);padding:8px 10px}
+.chk>div>span{flex:1 1 160px;font-size:15px}
+.chk .done{color:var(--tl);font-size:12px;margin-left:6px}
+.log{font-size:14px;max-height:240px;overflow:auto}
+.log div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #24303a;padding:7px 0}
+.log div b{color:var(--sd);font-family:"Chakra Petch",sans-serif}
+.log span:last-child{color:var(--mut);font-family:"Share Tech Mono",monospace}
+
+.gauge{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:420px){.gauge{grid-template-columns:120px minmax(0,1fr)}}
+.ring{aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed #3fe0cc44;animation:spin 30s linear infinite}
+.ring::after{content:"";position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#0c1218,#05080b);box-shadow:inset 0 0 20px #000}
+.ring div{position:relative;z-index:1;text-align:center}
+.ring b{display:block;font:700 34px/1 "Chakra Petch",sans-serif;color:var(--ac)}
+.ring small{font-size:11px;color:var(--mut)}
+.verdict b{display:block;font:900 24px/1.25 "Zen Kaku Gothic New",sans-serif}
+.verdict.y b{color:var(--tl);text-shadow:0 0 16px #3fe0cc88}.verdict.m b{color:var(--sd)}.verdict.n b{color:var(--mut)}
+.verdict span{font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:9px;margin-top:16px}
+.bar{display:grid;grid-template-columns:54px minmax(0,1fr) 46px;align-items:center;gap:8px;font-size:14px}
+.bar .t{height:20px;background:#05080b;border:1px solid var(--ln);position:relative;overflow:hidden}
+.bar .t::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 9px,#05080b 9px 11px)}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,#1a6d64,var(--tl));box-shadow:0 0 12px #3fe0cc66}
+.bar.six .t i{background:linear-gradient(90deg,#7a5a1a,var(--sd))}
+.bar.x{color:#4f5a63}.bar.x span:first-child{text-decoration:line-through}.bar.x .t i{background:#2a3036;box-shadow:none}
+.bar .n{text-align:right;font-family:"Share Tech Mono",monospace}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kv div{background:#ffffff06;border-left:2px solid var(--ac);padding:8px 12px}
+.kv label{display:block;font-size:12px;color:var(--mut)}
+.kv b{font:700 24px/1.2 "Chakra Petch",sans-serif}
+.hg{margin:16px 0 6px;font-size:13px;color:var(--sd);font-weight:700;display:flex;align-items:center;gap:8px}
+.hg::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e9bb6355,transparent)}
+.hints{display:flex;flex-wrap:wrap;gap:6px}
+.hint{background:#141c24;border:1px solid var(--ln);padding:6px 12px;font-size:14px;min-height:48px;text-align:left;line-height:1.25;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.hint small{display:block;font-size:11px;color:var(--mut)}
+.hint.on{border-color:var(--tl);background:linear-gradient(150deg,#124a44,#0f2a27);box-shadow:inset 0 0 14px #3fe0cc44}
+.hint.on small{color:var(--tl)}
+
+.cmp{display:grid;gap:12px}
+.cmp>div{background:#ffffff05;padding:10px 12px;border-left:2px solid var(--ln)}
+.cmp h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmp h3 span{color:var(--mut);font-weight:500;font-size:12px;font-family:"Share Tech Mono",monospace}
+.dual{position:relative;height:16px;background:#05080b;border:1px solid var(--ln)}
+.dual i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a5a1a,var(--sd));box-shadow:0 0 10px #e9bb6366}
+.dual em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--tl);box-shadow:0 0 6px var(--tl)}
+.dual em::after{content:"";position:absolute;top:-4px;left:-4px;border:5px solid transparent;border-top-color:var(--tl)}
+.luck{text-align:center;padding:22px 10px 16px;background:radial-gradient(60% 80% at 50% 50%,var(--acg),transparent),#05080b;border:1px solid var(--ln)}
+.luck b{display:block;font:700 56px/1 "Chakra Petch",sans-serif}
+.luck b small{font-size:20px}
+.luck b.pl{color:var(--tl);text-shadow:0 0 24px #3fe0cc88}.luck b.mi{color:var(--rd);text-shadow:0 0 24px #ff435988}
+.luck span{display:block;margin-top:8px}
+
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.dex div{position:relative;overflow:hidden;border:1px solid var(--ln);padding:12px 8px;text-align:center;background:#11181f;min-height:100px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.dex div.got{border-color:var(--sd);background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,#3fe0cc22 52%,transparent 65%) no-repeat,linear-gradient(160deg,#3f3016,#15130f);background-size:300% 100%,auto;animation:shine 4s infinite}
+.dex div.got.r{border-color:var(--mg);background:linear-gradient(115deg,transparent 25%,#ff7ad944 40%,#7ad1ff44 50%,#ffe07a44 60%,transparent 75%) no-repeat,linear-gradient(160deg,#2d1640,#120f18);background-size:300% 100%,auto}
+.dex div b{display:block;font-size:14px;line-height:1.3;margin-bottom:4px}
+.dex div span{font-size:11px;color:var(--mut)}
+.dex div.lock{background:repeating-linear-gradient(45deg,#0d1217 0 6px,#10161c 6px 12px)}
+.dex div.lock b{color:#4a5560;font-family:"Share Tech Mono",monospace;letter-spacing:.2em}
+.dexhead{display:flex;align-items:center;gap:16px}
+.dexhead .ring{width:96px;flex:none}
+.dexhead .ring b{font-size:24px;color:var(--sd)}
+
+.code{font-family:"Share Tech Mono",monospace;font-size:12px;word-break:break-all;background:#05080b;border:1px solid var(--ln);padding:10px;max-height:110px;overflow:auto;color:#7fe9da}
+.f{display:grid;gap:4px;margin-bottom:10px}
+.f label{font-size:12px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hist div{border-bottom:1px dashed #24303a;padding:9px 0;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#04221f;border:1px solid var(--tl);color:var(--tl);font-weight:700;padding:10px 20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;box-shadow:0 0 20px #3fe0cc55;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:40;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.modal>div{position:relative;background:linear-gradient(160deg,#141b22,#0b1015);border:1px solid var(--ac);padding:20px;max-width:420px;width:100%;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.start-hero{text-align:center;padding:8px 0 4px}
+.start-hero svg{width:min(240px,62vw);height:auto}
+.start-hero .sw{transform-origin:120px 120px;animation:sweep 4s linear infinite}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,#0a0e12ee,#05070aff);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:20;backdrop-filter:blur(6px)}
+nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-top:2px;padding-bottom:4px}
+nav button{position:relative;background:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 4px;min-height:60px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--ac);text-shadow:0 0 10px var(--acg)}
+nav button.on svg{filter:drop-shadow(0 0 6px var(--ac))}
+nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.inv{margin-top:12px;padding:10px;background:#ffffff06;border-left:2px solid var(--ac)}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.seg3 button{background:#0b1015;border:1px solid var(--ln);font-size:14px}
+.seg3 button.on{background:var(--tl);color:#04221f;font-weight:700;border-color:var(--tl)}
+.addrow{display:flex;gap:6px;margin-top:8px}.addrow .btn{flex:1}.addrow .btn.s{flex:0 0 auto}
+.invsum{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;font-size:13px;color:var(--mut)}.invsum b{color:var(--ink);font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .wd{font-size:11px;color:var(--mut);text-align:center;padding:2px 0}
+.cal button{min-height:52px;padding:3px 2px;background:#0b1015;border:1px solid #1c252e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:12px;color:var(--mut)}
+.cal button:disabled{cursor:default;opacity:.55}
+.cal button i{width:14px;height:14px;border-radius:50%;display:block}
+.cal button.sel{outline:2px solid var(--ac);outline-offset:-2px}
+.cal button.today{color:var(--sd);font-weight:700}
+.l4{background:conic-gradient(#ff7ad9,#7ad1ff,#ffe07a,#7affb0,#ff7ad9)}.l3{background:var(--sd)}.l2{background:var(--tl)}.l1{background:transparent;border:2px solid var(--tl)}.l0{background:#3a454f}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin-top:10px}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.calhead b{font:700 20px "Chakra Petch",sans-serif}
+.trow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.2em;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.trow .t{height:14px;background:#05080b;border:1px solid var(--ln)}.trow .t i{display:block;height:100%;background:linear-gradient(90deg,#1a6d64,var(--tl))}
+.trow .n{text-align:right;white-space:nowrap;font-size:12px;font-family:"Share Tech Mono",monospace;color:var(--mut)}
+/* Netlify無料プランの「Powered by Netlify」バッジ(約60px)を避ける。.netlify.app で開いたときだけ有効 */
+html.on-netlify body{padding-bottom:calc(96px + 60px + env(safe-area-inset-bottom))}
+html.on-netlify nav{bottom:calc(60px + env(safe-area-inset-bottom))}
+html.on-netlify .toast{bottom:164px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>try{if(/\.netlify\.app$/i.test(location.hostname))document.documentElement.classList.add('on-netlify')}catch(e){}</script>
+</head>
+<body>
+
+<header><div class="wrap">
+<div class="scope" aria-hidden="true"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="12" fill="none" stroke="#3fe0cc" stroke-width="1" opacity=".6"/><path d="M29 4v15M29 39v15M4 29h15M39 29h15" stroke="#3fe0cc" stroke-width="2"/><circle cx="29" cy="29" r="2.5" fill="#ff4359"/></svg><svg class="r" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#3fe0cc" stroke-width="2" stroke-dasharray="30 9 4 9"/><path d="M29 1l3 5h-6z" fill="#e9bb63"/></svg></div>
+<div class="brand"><b>PHANTOM NAVI</b><span><small>サラリーマンパチ太郎</small> 連携 ｜ eSAO ファントム・バレット専用</span></div>
+<div class="hdr-st" id="hst"></div>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+
+<nav><div class="wrap" id="nav"></div></nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div id="mbox"></div></div>
+
+<script>
+{
+const SET=[1,2,4,5,6];
+const P=[1/229.9,1/225.2,1/219.1,1/208.0,1/189.8];
+const LT=[.5,.508,.522,.544,.575];
+const RATE=[97.5,100.1,107.2,114.9,133.3];
+const FS=18;// フェアスタート設計値 千円あたり約18回転。実質出玉(1R=140個)・右の削り0で振分・継続率から計算するとメーカー出玉率と一致
+const NET=b=>Math.round((b||0)*14/15);// 1R=10カウント×15個=150個の払い出しのうち、打ち込んだ10個を引いた実質の増加(1500個→1400個)
+// 通常時振分: 1500 / 450 / 300(LT) / 300(LT非突入)。設定2・4・5は設定1と6の間をLT突入率で按分した推定値
+const AL=LT.map(l=>{const t=(l-.5)/.075;const a=.01+t*.04,b=.09+t*.095;return [a,b,l-a-b,1-l]});
+const ST={
+ normal:{n:'通常時',s:'ヘソ・フェアスタート',b:0},
+ bob:{n:'BoB予選',s:'下位LT 継続率約70%',b:3},
+ zk:{n:'Phantom BREAK vsキリト',s:'特化ZONE 継続率約61%',b:0},
+ fin:{n:'BoB FINALS',s:'上位LT 継続率約80%',b:3},
+ zd:{n:'Phantom BREAK vsデス・ガン',s:'上位特化ZONE 継続率約61%',b:0},
+ ze:{n:'Phantom BREAK ジ・エンド',s:'最上位ZONE 継続率約61%',b:0}
+};
+// 当たりボタン: k=種類, ball=払出, to=移行先, g=振分グループ(1500か否か)
+const HB={
+ normal:[{k:'n1500',l:'1500',d:'10R → vsキリト',ball:1500,to:'zk',big:1},{k:'n450',l:'450',d:'3R → BoB予選',ball:450,to:'bob'},{k:'n300',l:'300',d:'LT突入 → BoB予選',ball:300,to:'bob'},{k:'n300x',l:'300',d:'LT非突入 → 通常',ball:300,to:'normal',warn:40}],
+ bob:[{k:'b1500z',l:'1500',d:'→ vsキリトへ',ball:1500,to:'zk',big:1},{k:'b1500',l:'1500',d:'BoB予選 継続',ball:1500,to:'bob',big:1},{k:'b300',l:'300',d:'BoB予選 継続',ball:300,to:'bob'},{k:'end',l:'LT終了',d:'通常時へ',to:'normal',warn:12.5,end:1}],
+ zk:[{k:'k1500',l:'1500',d:'ZONE 継続',ball:1500,to:'zk',big:1},{k:'k300',l:'300',d:'ZONE 継続',ball:300,to:'zk'},{k:'k300x',l:'300',d:'→ BoB FINALSへ',ball:300,to:'fin'}],
+ fin:[{k:'f1500z',l:'1500',d:'→ vsデス・ガンへ',ball:1500,to:'zd',big:1},{k:'f1500',l:'1500',d:'FINALS 継続',ball:1500,to:'fin',big:1},{k:'f300',l:'300',d:'FINALS 継続',ball:300,to:'fin'},{k:'end',l:'LT終了',d:'通常時へ',to:'normal',warn:12.5,end:1}],
+ zd:[{k:'d1500',l:'1500',d:'ZONE 継続',ball:1500,to:'zd',big:1},{k:'d1500e',l:'1500',d:'→ ジ・エンドへ',ball:1500,to:'ze',big:1},{k:'d300',l:'300',d:'ZONE 継続',ball:300,to:'zd'},{k:'d300x',l:'300',d:'→ BoB FINALSへ',ball:300,to:'fin'}],
+ ze:[{k:'e1500',l:'1500',d:'ジ・エンド 継続',ball:1500,to:'ze',big:1},{k:'e300',l:'300',d:'ジ・エンド 継続',ball:300,to:'ze'},{k:'e300x',l:'300',d:'→ vsデス・ガンへ',ball:300,to:'zd'}]
+};
+// 示唆: min=以上濃厚, eq=濃厚, not=否定, w=弱い示唆(計算に入れない)
+const HN=[
+ {g:'朝イチ CHECK-SIXランプ(33回転目)',it:[{id:'lr',l:'赤',e:{min:2},d:'設定2以上'},{id:'lg',l:'緑',e:{w:1},d:'設定変更'}]},
+ {g:'トロフィー',it:[{id:'t1',l:'銅',e:{min:2},d:'設定2以上'},{id:'t2',l:'銀',e:{min:4},d:'設定4以上'},{id:'t3',l:'金',e:{min:4},d:'設定4以上＋α'},{id:'t4',l:'ゼブラ',e:{min:5},d:'設定5以上'},{id:'t5',l:'虹',e:{eq:6},d:'設定6'}]},
+ {g:'LTリザルト画面',it:[{id:'r1',l:'休息',e:{min:2},d:'設定2以上'},{id:'r2',l:'明日奈',e:{min:4},d:'設定4以上'},{id:'r3',l:'夏祭り',e:{eq:6},d:'設定6'},{id:'r4',l:'詩乃',e:{w:1},d:'高設定(強)'},{id:'r5',l:'シノン',e:{w:1},d:'高設定(弱)'},{id:'r6',l:'シノン＆キリト①',e:{w:1},d:'設定5(弱)'},{id:'r7',l:'シノン＆キリト②',e:{w:1},d:'偶数(弱)'}]},
+ {g:'初回BONUS履歴のキャラ',it:[{id:'c1',l:'和人',e:{min:2},d:'設定2以上'},{id:'c2',l:'詩乃',e:{min:4},d:'設定4以上'},{id:'c3',l:'明日奈',e:{eq:6},d:'設定6'},{id:'c4',l:'シノン',e:{w:1},d:'偶数設定'},{id:'c5',l:'キリト',e:{w:1},d:'設定5'},{id:'c6',l:'デス・ガン',e:{not:[4]},d:'設定4否定'}]},
+ {g:'CHECK-SIX演出',it:[{id:'x1',l:'色反転ver.',e:{w:1},d:'高設定'},{id:'x2',l:'ムービーver.',e:{w:1},d:'高設定期待'}]}
+];
+const HALL=HN.flatMap(g=>g.it.map(i=>({...i,g:g.g})));
+const HID=Object.fromEntries(HALL.map(h=>[h.id,h]));
+
+const KEY='pbnavi.v1';
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||typeof D!=='object')D={cur:null,sessions:[],dex:{}};
+D.sessions=D.sessions||[];D.dex=D.dex||{};D.stores=D.stores||[];D.model=D.model||'eSAO ファントム・バレット';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let tab='play';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+function modal(html){$('mbox').innerHTML=html;$('modal').classList.add('on')}
+function closeM(){$('modal').classList.remove('on')}
+
+function newSession(store,dai,morning){
+ const so=D.stores.find(x=>x.name===store)||{};
+ D.cur={id:Date.now(),date:today(),store,dai,morning,inv:0,win:0,seg:true,pm:'cash',sc:0,ss:0,sw:0,ilog:[],bp:so.bp||250,ex:so.ex||4,state:'normal',rot:0,cnt:'',hits:[],hints:[],warn:null,phantom:!!morning,end:0};
+ save();render();
+}
+const S=()=>D.cur;
+
+function stats(s){
+ const nh=s.hits.filter(h=>h.from==='normal');
+ const c=[0,0,0,0];
+ nh.forEach(h=>{c[{n1500:0,n450:1,n300:2,n300x:3}[h.k]]++});
+ const R=s.rot+(+s.cnt||0);
+ const ex=new Set();const wk=[];
+ s.hints.forEach(x=>{const h=HID[x.id];if(!h)return;const e=h.e;
+  SET.forEach(v=>{if(e.min&&v<e.min)ex.add(v);if(e.eq&&v!==e.eq)ex.add(v);if(e.not&&e.not.includes(v))ex.add(v)});
+  if(e.w)wk.push(h)});
+ let lg=SET.map((v,i)=>nh.length*Math.log(P[i])+Math.max(0,R-nh.length)*Math.log(1-P[i])+c.reduce((a,n,j)=>a+n*Math.log(AL[i][j]),0));
+ const m=Math.max(...lg);let w=lg.map((l,i)=>ex.has(SET[i])?0:Math.exp(l-m));
+ const all0=w.every(x=>x===0);if(all0)w=lg.map(l=>Math.exp(l-m));
+ const sm=w.reduce((a,b)=>a+b,0);const post=w.map(x=>x/sm);
+ const balls=s.hits.reduce((a,h)=>a+NET(h.ball),0);
+ return {nh:nh.length,c,R,ex,wk,post,all0,balls,rate:post.reduce((a,p,i)=>a+p*RATE[i],0)};
+}
+
+function hit(b){
+ const s=S();const from=s.state;
+ if(b.end){s.hits.push({k:'end',from,to:'normal',t:Date.now()})}
+ else{
+  let to=b.to;
+  if(from==='normal'){
+   const r=+s.cnt||0;s.rot+=r;
+   if(b.k==='n450'&&s.phantom)to='fin';
+   s.hits.push({k:b.k,from,to,ball:b.ball,r,lc:+s.lc||0,ls:+s.ls||0,c:+s.sc||0,st:+s.ss||0,w:+s.sw||0,il:s.ilog||[],t:Date.now(),ph:s.phantom?1:0});
+   s.cnt='';s.lc='';s.ls='';s.sc=0;s.ss=0;s.sw=0;s.ilog=[];s.phantom=false;
+  }else s.hits.push({k:b.k,from,to,ball:b.ball,t:Date.now()});
+  b={...b,to};
+ }
+ s.state=b.to;
+ s.warn=b.warn?{p:b.warn,t:Date.now(),k:b.end?'LT終了後':'LT非突入の当たり後'}:null;
+ save();render();
+ if(b.end)toast('LT終了を記録');else{const e=document.createElement('div');e.className='burst'+(b.ball<1500?' s':'');e.textContent='+'+b.ball;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+}
+function undo(){const s=S();const h=s.hits.pop();if(!h)return;
+ s.state=h.from;if(h.from==='normal'&&h.k!=='end'){s.rot-=h.r||0;s.cnt=String(h.r||'');s.lc='';s.ls='';s.sc=h.c||0;s.ss=h.st||0;s.sw=h.w||0;s.ilog=h.il||[];s.phantom=!!h.ph}
+ s.warn=null;save();render();toast('1件取り消し')}
+function addHint(id){const s=S();if(!s){toast('先に実戦を開始してください');return}
+ const i=s.hints.findIndex(x=>x.id===id);
+ if(i>=0){s.hints.splice(i,1);D.dex[id].n=Math.max(0,(D.dex[id].n||1)-1);if(!D.dex[id].n)delete D.dex[id];toast('取り消し')}
+ else{s.hints.push({id,t:Date.now()});const d=D.dex[id]||{n:0,first:today()};d.n++;D.dex[id]=d;
+  const h=HID[id];toast(h.l+'：'+h.d)}
+ save();render()}
+
+const ICON={
+ play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
+ judge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ dist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg>',
+ dex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+ hall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
+};
+const TABS=[['play','実戦'],['judge','設定判別'],['dist','振分'],['hall','ホール'],['dex','図鑑'],['link','連携']];
+function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-label="${l}">${ICON[k]}${l}</button>`).join('')}
+
+function startView(){
+ return `<div class="card"><div class="start-hero" aria-hidden="true"><svg viewBox="0 0 240 240"><defs><radialGradient id="rg"><stop offset="0" stop-color="#3fe0cc" stop-opacity=".25"/><stop offset="1" stop-color="#3fe0cc" stop-opacity="0"/></radialGradient><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#3fe0cc" stop-opacity="0"/><stop offset="1" stop-color="#3fe0cc" stop-opacity=".55"/></linearGradient></defs><circle cx="120" cy="120" r="110" fill="url(#rg)"/>${[110,80,50,20].map(r=>`<circle cx="120" cy="120" r="${r}" fill="none" stroke="#3fe0cc" stroke-opacity=".35"/>`).join('')}<path d="M120 4v232M4 120h232" stroke="#3fe0cc" stroke-opacity=".4"/><path class="sw" d="M120 120L230 120A110 110 0 0 0 198 42z" fill="url(#sg)"/><circle cx="168" cy="78" r="4" fill="#e9bb63"/><circle cx="84" cy="160" r="3" fill="#ff4359"/><circle cx="120" cy="120" r="4" fill="#3fe0cc"/></svg></div><h2>実戦を開始</h2>
+ <div class="g2"><div class="f"><label for="st">店舗</label><input id="st" list="stl" placeholder="例：駅前ホール"><datalist id="stl">${D.stores.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div>
+ <div class="f"><label for="dn">台番号</label><input id="dn" inputmode="numeric" placeholder="例：125"></div></div>
+ <label class="tog"><input type="checkbox" id="mo" checked> 朝イチから打つ（ラムクリア台はPHANTOMモードスタート）</label>
+ <div class="row"><button class="btn p" id="go">実戦スタート</button></div>
+ <p class="note">${D.stores.length?`パチ太郎から読み込んだ店舗 ${D.stores.length}件から選べます。`:'店舗は「連携」タブでパチ太郎の店舗コードを読み込むと選べるようになります。'}記録は端末のブラウザ内に保存されます。</p></div>
+ ${D.sessions.length?`<div class="card"><h2>直近の実戦</h2><div class="hist">${D.sessions.slice(-3).reverse().map(x=>{const t=stats(x);return `<div><span>${esc(x.date)} ${esc(x.store)} ${esc(x.dai)}番</span><span class="mono">${fmt(t.R)}回転 / ${fmt(t.balls)}発</span></div>`}).join('')}</div></div>`:''}`;
+}
+
+const PM={cash:{l:'現金',u:'円',adds:[500,1000]},stock:{l:'貯玉',u:'玉',adds:[125,250]},win:{l:'持ち玉',u:'玉',adds:[125,250]}};
+function tot(s){if(!s.seg)return {cash:+s.inv||0,stock:0,win:+s.win||0};
+ const h=s.hits.filter(x=>x.from==='normal'&&x.k!=='end');
+ return {cash:h.reduce((a,x)=>a+(x.c||0),0)+(+s.sc||0),stock:h.reduce((a,x)=>a+(x.st||0),0)+(+s.ss||0),win:h.reduce((a,x)=>a+(x.w||0),0)+(+s.sw||0)}}
+function invPanel(s){const m=PM[s.pm||'cash'];const bp=+s.bp||250;
+ const ri=(+s.sc||0)+((+s.ss||0)+(+s.sw||0))*1000/bp;const rr=ri>0&&(+s.cnt)>0?(+s.cnt)/(ri/1000):0;
+ return `<div class="inv"><div class="seg3" role="group" aria-label="今打っている玉">${Object.keys(PM).map(k=>`<button data-pm="${k}" class="${(s.pm||'cash')===k?'on':''}" aria-pressed="${(s.pm||'cash')===k}">${PM[k].l}で打つ</button>`).join('')}</div>
+ <div class="addrow">${m.adds.map(v=>`<button class="btn" data-add="${v}">＋${fmt(v)}${m.u}</button>`).join('')}<button class="btn s" data-add="undo" aria-label="追加を1つ取り消す">取消</button></div>
+ <div class="invsum"><span>この当たりまでの投資</span><b>${s.sc?fmt(s.sc)+'円':''}${s.ss?' 貯'+fmt(s.ss)+'玉':''}${s.sw?' 持'+fmt(s.sw)+'玉':''}${!s.sc&&!s.ss&&!s.sw?'まだなし':''}</b>${rr?`<span>回転率 <b>${rr.toFixed(1)}</b></span>`:''}</div></div>`}
+function hitModal(i){const s=S();const b=HB.normal[i];const pm=s.pm||'cash';
+ modal(`<h2 style="margin-top:0;font-size:18px">${b.l}個の当たりを記録</h2><p class="note" style="margin-top:-4px">${esc(b.d)}</p>
+ <div class="f" style="margin-top:12px"><label for="hr">当たった回転数（前の当たりから）</label><input id="hr" inputmode="numeric" value="${esc(s.cnt||'')}" placeholder="例：212" style="font-size:22px"></div>
+ ${pm==='win'?`<p class="note">持ち玉で打っていたので、残り玉の入力はいりません。</p>`:`<div class="f"><label for="hl">${pm==='cash'?'現金で借りた玉':'貯玉で出した玉'}が残っていたら、その玉数</label><input id="hl" inputmode="numeric" placeholder="なければ空欄のまま"></div><p class="note" style="margin-top:-4px">打っていない玉なので、回転率と期待値の計算から除きます。収支は変わりません。</p>`}
+ <div class="row"><button class="btn p" data-hok="${i}">記録する</button><button class="btn" data-close>やめる</button></div>`);
+ setTimeout(()=>{const e=$('hr');if(e&&!e.value)e.focus()},50)}
+function playView(){
+ const s=S();if(!s)return startView();
+ const t=stats(s);const st=ST[s.state];
+ const last=[...s.hits].reverse().find(h=>h.from==='normal'&&h.k!=='end');
+ const prob=t.nh?'1/'+fmt(t.R/t.nh):'---';
+ const lamp=`<div class="lamp">
+  <div><label for="cnt">回転数</label>${s.state==='normal'?`<input id="cnt" inputmode="numeric" value="${esc(s.cnt)}" placeholder="0" aria-label="現在の回転数">`:`<div class="v">${'-- '}</div>`}</div>
+  <div><label>総回転</label><div class="v s">${fmt(t.R)}</div></div>
+  <div><label>初当り</label><div class="v">${t.nh}</div></div>
+  <div><label>確率</label><div class="v s">${prob}</div></div></div>`;
+ const btns=HB[s.state].map((b,i)=>`<button class="hb ${b.big?'big':''} ${b.end?'end':''}" data-hit="${i}"><b>${b.l}${b.ball?'<small>個</small>':''}</b><span>${b.d}</span></button>`).join('');
+ const BS='<svg viewBox="0 0 13 38"><path d="M6.5 0C10 4 11 8 11 12H2C2 8 3 4 6.5 0z" fill="#e9bb63"/><rect x="2" y="12" width="9" height="22" fill="#a77c2e"/><rect x="1" y="34" width="11" height="4" fill="#6b4e1c"/></svg>';
+ const bul=st.b?`<div class="bul" aria-hidden="true">${BS.repeat(3)}</div>`:'';
+ const ORD=['normal','bob','zk','fin','zd','ze'],RN=['通常','BoB予選','vsキリト','FINALS','vsデス・ガン','ジ・エンド'];
+ const seen=new Set(['normal']);s.hits.forEach(h=>{seen.add(h.from);seen.add(h.to)});
+ const route=`<div class="route" aria-label="到達ルート">${ORD.map((k,i)=>`<div class="${k===s.state?'c':seen.has(k)?'v':''}"><i></i>${RN[i]}</div>`).join('')}</div>`;
+ let warn='';
+ if(s.warn){warn=`<div class="card warn"><h2>即ヤメ注意</h2>
+  <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="pc">約${s.warn.p}%</div><div style="font-size:14px">${s.warn.k}にPHANTOMモードへ移行する確率。<br>当たれば上位LT（BoB FINALS）直行のチャンスです。</div></div>
+  <p style="margin:10px 0 6px;font-weight:700">通常画面に戻ったとき、右上の小ウィンドウは？</p>
+  <div class="row" style="margin-top:0"><button class="btn w" data-ph="1">いつもと違う</button><button class="btn" data-ph="0">いつも通り</button></div></div>`}
+ else if(s.phantom&&s.state==='normal'){warn=`<div class="card ok"><h2 style="color:var(--tl)">PHANTOMモード期待中</h2><p style="margin:0;font-size:15px">この状態で450個を引くとBoB FINALSへ直行します（1500個はvsキリトへ）。ヤメるのは様子を見てからに。</p><div class="row"><button class="btn s" data-ph="0">期待を解除</button></div></div>`}
+ const morning=s.morning&&t.R<400?`<div class="card"><h2>朝イチチェックリスト</h2><div class="chk">
+  <div><span>33回転目のCHECK-SIXランプ ${s.hints.some(x=>x.id==='lr'||x.id==='lg')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button></div>
+  <div><span>メニューの初回BONUS履歴キャラを確認 ${s.hints.some(x=>x.id[0]==='c')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-go="judge">記録へ</button></div>
+  <div><span>ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div></div></div>`:'';
+ const log=[...s.hits].reverse().slice(0,12).map(h=>{const b=Object.values(HB).flat().find(x=>x.k===h.k);return `<div><span>${h.k==='end'?'LT終了':ST[h.from].n.replace('Phantom BREAK ','')+'　<b>'+h.ball+'</b>個'}${h.r!=null?'（'+h.r+'回転）':''}</span><span>${hm(h.t)}</span></div>`}).join('');
+ return `${warn}<div class="card">${lamp}${s.state==='normal'&&s.seg?invPanel(s):''}${route}
+  <div class="state"><div><b>${st.n}</b><small>${st.s}${s.state==='normal'?'　当たったら出玉のボタンをタップ':''}</small></div>${bul}</div>
+  <div class="hits">${btns}</div>
+  ${s.state==='normal'?`<label class="tog" style="margin-top:10px"><input type="checkbox" id="ph" ${s.phantom?'checked':''}> PHANTOMモード期待中（450個 → BoB FINALS直行）</label>`:''}
+  <div class="row"><button class="btn" id="undo">1つ戻す</button><button class="btn" data-go="judge">示唆を記録</button><button class="btn" id="rst" style="margin-left:auto;color:var(--rd)">リセット</button></div></div>
+  ${morning}
+  <div class="card"><h2>記録ログ</h2><div class="log">${log||'<p class="note">まだ当たりはありません</p>'}</div>
+  <p class="note">実質の出玉合計 <b class="mono" style="color:var(--sd)">${fmt(t.balls)}</b> 発（1R＝140個で計算）</p></div>`;
+}
+
+function judgeView(){
+ const s=S();if(!s)return startView();
+ const t=stats(s);
+ let v,c;
+ if(t.all0){v='示唆が矛盾しています';c='n'}
+ else if(t.ex.has(1)){v='設定1否定 確定';c='y'}
+ else if(t.post[0]<.15&&t.R>=1500){v='数値上は設定1薄め';c='m'}
+ else{v='まだ判断材料不足';c='n'}
+ const sub=t.ex.has(1)?'濃厚系の示唆で設定1が消えています':`数値上の設定1の可能性 ${Math.round(t.post[0]*100)}%（通常${fmt(t.R)}回転・初当り${t.nh}回）`;
+ const bars=SET.map((v,i)=>`<div class="bar ${t.ex.has(v)?'x':''} ${v===6?'six':''}"><span>設定${v}</span><div class="t"><i style="width:${(t.post[i]*100).toFixed(1)}%"></i></div><span class="n">${(t.post[i]*100).toFixed(0)}%</span></div>`).join('');
+ const on=new Set(s.hints.map(x=>x.id));
+ const hints=HN.map(g=>`<div class="hg">${g.g}</div><div class="hints">${g.it.map(h=>`<button class="hint ${on.has(h.id)?'on':''}" data-hint="${h.id}" aria-pressed="${on.has(h.id)}">${h.l}<small>${h.d}</small></button>`).join('')}</div>`).join('');
+ const neg=t.ex.has(1)?100:Math.round((1-t.post[0])*100);
+ return `<div class="card"><h2>設定1否定メーター</h2><div class="gauge"><div class="ring" style="background:conic-gradient(var(--ac) ${neg*3.6}deg,#1a232c 0)"><div><b>${neg}</b><small>設定1否定度</small></div></div>
+  <div class="verdict ${c}"><b>${v}</b><span>${sub}</span></div></div>
+  <div class="bars">${bars}</div>
+  <div class="kv"><div><label>推定出玉率</label><b>${t.rate.toFixed(1)}%</b></div><div><label>弱い示唆</label><b style="font-size:16px">${t.wk.length?t.wk.map(h=>esc(h.d)).join('・'):'なし'}</b></div></div>
+  <p class="note">数値は初当り確率と通常時の振分（1500／450／300）から計算しています。設定1と2はほぼ差がなく、1日の記録では見分けられません。決め手は下の濃厚系示唆です。設定2・4・5の振分は未公表のため推定値です。</p></div>
+  <div class="card"><h2>示唆を記録（もう一度タップで取り消し）</h2>${hints}
+  <p class="note">フェアスタおみくじ・ゼロゲージコインは内容が判明したらアップデートで追加します。</p></div>`;
+}
+
+function distView(){
+ const s=S();const src=s?[s]:[];
+ const scope=tab==='dist'&&distAll?[...D.sessions,...(s?[s]:[])]:src;
+ const hs=scope.flatMap(x=>x.hits).filter(h=>h.k!=='end');
+ if(!hs.length)return `${s?'':startView()}<div class="card"><h2>振分集計</h2><p class="note">当たりを記録すると、理論値との比較と「振分運」が表示されます。</p>${toggleAll()}</div>`;
+ const nh=hs.filter(h=>h.from==='normal');
+ const a1=AL[0];
+ const nc=[nh.filter(h=>h.k==='n1500').length,nh.filter(h=>h.k==='n450').length,nh.filter(h=>h.k==='n300').length,nh.filter(h=>h.k==='n300x').length];
+ const rh=hs.filter(h=>h.from!=='normal');
+ const r15=rh.filter(h=>h.ball===1500).length;
+ const expN=a1[0]*1500+a1[1]*450+(a1[2]+a1[3])*300;
+ const luck=NET(nh.reduce((a,h)=>a+h.ball-expN,0)+rh.reduce((a,h)=>a+h.ball-1020,0));
+ const row=(name,n,tot,th,sub)=>{const p=tot?n/tot:0;return `<div><h3>${name}<span>${n}/${tot}回 ${sub||''}</span></h3><div class="dual"><i style="width:${Math.min(100,p*100)}%"></i><em style="left:${th*100}%"></em></div><p class="note" style="margin-top:4px">あなた <b style="color:var(--sd)">${(p*100).toFixed(1)}%</b> ／ 理論 <b style="color:var(--tl)">${(th*100).toFixed(1)}%</b></p></div>`};
+ const byState=['bob','zk','fin','zd','ze'].map(k=>{const x=rh.filter(h=>h.from===k);if(!x.length)return '';return row(ST[k].n+'の1500個',x.filter(h=>h.ball===1500).length,x.length,.6)}).join('');
+ const ltIn=nc[0]+nc[1]+nc[2];
+ const kz=scope.filter(x=>x.last!==''&&x.last!=null).map(x=>{const g=gotOf(x);return {nom:g.nom,got:g.got}});const kN=kz.reduce((a,x)=>a+x.nom,0),kG=kz.reduce((a,x)=>a+x.got,0);
+ const kezuri=kz.length&&kN>0?`<div class="card"><h2>右の削り（推定）</h2><div class="kv"><div><label>出玉の理論値（実質）</label><b>${fmt(kN)}発</b></div><div><label>実際に得た玉</label><b>${fmt(kG)}発</b></div><div><label>削り</label><b style="color:${kN-kG>0?'var(--rd)':'var(--tl)'}">${kN-kG>0?'−':'+'}${fmt(Math.abs(kN-kG))}発</b></div><div><label>理論に対して</label><b>${((kN-kG)/kN*100).toFixed(1)}%</b></div></div><p class="note">「最後に残った玉」を入れた実戦だけで計算しています。この機種の右の削りはほぼ0の想定です。大きくずれる場合は、最後に残った玉や持ち玉の入力を見直してください。</p></div>`:'';
+ return `<div class="card"><h2>振分運</h2><div class="luck"><b class="${luck>=0?'pl':'mi'}">${luck>=0?'+':''}${fmt(luck)}<small style="font-size:18px"> 個</small></b><span class="note">理論どおりに振り分けられた場合との差（${hs.length}回の当たり）</span></div>
+  <p class="note">出玉の理論値どうしの比較です（右の削りは含みません）。1R＝140個の実質出玉で、通常時は設定1、右打ち中は1回あたり約952個を基準にしています。プラスなら振分に恵まれ、マイナスなら嫌われています。</p>${toggleAll()}</div>
+  <div class="card"><h2>通常時の振分（設定差あり）</h2><div class="cmp">
+  ${row('1500個（vsキリト直行）',nc[0],nh.length,a1[0],'')}
+  ${row('450個',nc[1],nh.length,a1[1],'')}
+  ${row('LT突入',ltIn,nh.length,LT[0],'')}</div>
+  <p class="note">理論値は設定1。設定6なら1500個は約5%、450個は約18.5%、LT突入は約57.5%です。</p></div>
+  <div class="card"><h2>右打ち中の振分（運の記録）</h2><div class="cmp">${row('右打ち中の1500個 合計',r15,rh.length,.6,'')}${byState}</div>
+  <p class="note">右打ち中の振分に設定差はない前提で、純粋な運として集計しています。</p></div>${kezuri}`;
+}
+let distAll=false;
+function toggleAll(){return D.sessions.length?`<label class="tog" style="margin-top:10px"><input type="checkbox" id="dall" ${distAll?'checked':''}> 過去の実戦も含めて通算で見る（${D.sessions.length}件）</label>`:''}
+
+// ---- ホールの設定傾向(カレンダー)
+const LV=['判断材料不足','数値上 設定1薄め','設定1否定','設定4以上濃厚','設定6濃厚'];
+function lvl(s){const t=stats(s);if(t.all0)return 0;const ok=SET.filter(v=>!t.ex.has(v));const mn=Math.min(...ok);
+ if(mn===6)return 4;if(mn>=4)return 3;if(mn>=2)return 2;if(t.post[0]<.15&&t.R>=1500)return 1;return 0}
+let hallMonth='',hallStore='',hallDay='';
+function allSess(){return [...D.sessions,...(D.cur?[D.cur]:[])]}
+function trows(groups){return groups.filter(g=>g.n).map(g=>`<div class="trow"><span>${esc(g.k)}</span><div class="t"><i style="width:${(g.y/g.n*100).toFixed(0)}%"></i></div><span class="n">${g.y}/${g.n}（${Math.round(g.y/g.n*100)}%）</span></div>`).join('')}
+function hallView(){
+ const all=allSess().filter(x=>x.date);
+ const stores=[...new Set(all.map(x=>x.store||'（店舗なし）'))];
+ const L=all.filter(x=>!hallStore||(x.store||'（店舗なし）')===hallStore).map(x=>({s:x,lv:lvl(x)}));
+ const ym=hallMonth||today().slice(0,7);const [Y,M]=ym.split('-').map(Number);
+ const first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate();
+ const byDay={};L.forEach(o=>{(byDay[o.s.date]=byDay[o.s.date]||[]).push(o)});
+ let cells=['日','月','火','水','木','金','土'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let d=1;d<=days;d++){const ds=ym+'-'+String(d).padStart(2,'0');const l=byDay[ds]||[];const mx=l.length?Math.max(...l.map(o=>o.lv)):-1;
+  cells+=`<button ${l.length?`data-hday="${ds}"`:'disabled'} class="${ds===hallDay?'sel':''} ${ds===today()?'today':''}" aria-label="${M}月${d}日${l.length?' '+LV[mx]:''}"><span>${d}</span>${l.length?`<i class="l${mx}"></i>${l.length>1?`<small style="font-size:10px">${l.length}台</small>`:''}`:''}</button>`}
+ const dl=(byDay[hallDay]||[]);
+ const dayList=hallDay&&dl.length?`<div class="hg">${esc(hallDay)} の記録</div><div class="hist">${dl.map(o=>{const t=stats(o.s);return `<div><span><i class="l${o.lv}" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></i>${esc(o.s.store||'')} ${o.s.dai?esc(o.s.dai)+'番':''}<br><small style="color:var(--mut)">${LV[o.lv]}・${fmt(t.R)}回転 初当り${t.nh}・推定出玉率${t.rate.toFixed(0)}%</small></span></div>`}).join('')}</div>`:'';
+ // 傾向: 設定1否定(lv>=2)の割合
+ const grp=(keyf,keys)=>keys.map(k=>{const g=L.filter(o=>keyf(o.s)===k);return {k,n:g.length,y:g.filter(o=>o.lv>=2).length}});
+ const wd=['日','月','火','水','木','金','土'];
+ const byW=grp(x=>wd[new Date(x.date+'T00:00:00').getDay()],wd).map(g=>({...g,k:g.k+'曜'}));
+ const byE=grp(x=>x.date.slice(-1),['0','1','2','3','4','5','6','7','8','9']).map(g=>({...g,k:g.k+'のつく日'}));
+ const dais=[...new Set(L.map(o=>o.s.dai).filter(Boolean))];
+ const byD=grp(x=>x.dai,dais).map(g=>({...g,k:g.k+'番'})).sort((a,b)=>b.y/b.n-a.y/a.n||b.n-a.n).slice(0,10);
+ const tot={n:L.length,y:L.filter(o=>o.lv>=2).length,k:'全体'};
+ return `<div class="card"><h2>ホールの設定傾向</h2>
+  ${stores.length?`<div class="f"><label for="hst2">店舗</label><select id="hst2"><option value="">すべての店舗</option>${stores.map(x=>`<option ${x===hallStore?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>`:''}
+  <div class="calhead"><button class="btn s" data-hm="-1" aria-label="前の月">‹</button><b>${Y}年${M}月</b><button class="btn s" data-hm="1" aria-label="次の月">›</button></div>
+  <div class="cal">${cells}</div>
+  <div class="legend">${[4,3,2,1,0].map(i=>`<span><i class="l${i}"></i>${LV[i]}</span>`).join('')}</div>
+  <p class="note">その日に打った台のうち、いちばん強い判定の色を表示します。日付をタップすると台ごとの記録が出ます。</p>${dayList}</div>
+ <div class="card"><h2>設定1否定が出た割合</h2>${L.length?`${trows([tot])}<div class="hg">曜日別</div>${trows(byW)}<div class="hg">日付の末尾別</div>${trows(byE)}${byD.length?`<div class="hg">台番号別（上位10台）</div>${trows(byD)}`:''}
+  <p class="note">設定1否定 ＝ 濃厚系の示唆で設定1が消えた実戦です。数値だけの「設定1薄め」は含めていません。台数が少ないうちは偶然の偏りが大きいので、目安として見てください。</p>`:'<p class="note">実戦を記録すると、ここに店・曜日・日付・台番号ごとの傾向が出ます。</p>'}</div>`;
+}
+function dexView(){
+ const got=HALL.filter(h=>D.dex[h.id]).length;
+ const pc=Math.round(got/HALL.length*100);
+ return `<div class="card"><h2>示唆図鑑</h2><div class="dexhead"><div class="ring" style="background:conic-gradient(var(--sd) ${pc*3.6}deg,#1a232c 0)"><div><b>${pc}%</b><small>COMPLETE</small></div></div><p style="margin:0;font-size:15px">出会った示唆 <b class="mono" style="color:var(--sd);font-size:26px">${got}</b> / ${HALL.length}<br><span class="note">虹トロフィー・夏祭り・明日奈は設定6級のレア枠です</span></p></div>
+ ${HN.map(g=>`<div class="hg">${g.g}</div><div class="dex">${g.it.map(h=>{const d=D.dex[h.id];return d?`<div class="got ${h.e.eq?'r':''}"><b>${h.l}</b><span>${h.d}<br>${d.n}回 ／ ${esc(d.first)}</span></div>`:`<div class="lock"><b>？？？</b><span>${h.d}</span></div>`}).join('')}</div>`).join('')}
+ <div class="hg">近日追加</div><div class="dex"><div class="lock"><b>フェアスタおみくじ</b><span>内容判明後に追加</span></div><div class="lock"><b>ゼロゲージコイン</b><span>内容判明後に追加</span></div></div></div>`;
+}
+
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+// パチ太郎の取り込み形式(pachitaro-sessions)で、当たりごとの区切り記録として書き出す
+// hitCount=大当たり回数(連チャン込み)、renchanCount=連チャン数、cut=区切り記録
+function gotOf(s){const t=stats(s);const nom=t.balls;
+ const ls=s.hits.reduce((a,h)=>a+(h.ls||0),0);
+ if(s.last===''||s.last==null)return {got:nom,nom,fb:true};
+ return {got:Math.max(0,tot(s).win+(+s.last||0)-(+s.carry||0)-ls),nom,fb:false}}
+function segs(s){const t=stats(s);const out=[];let cur=null;
+ s.hits.forEach(h=>{if(h.k==='end')return;
+  if(h.from==='normal'){cur={r:h.r||0,hits:1,ren:0,ball:h.ball||0,lt:h.to!=='normal'?1:0,lc:h.lc||0,ls:h.ls||0,c:h.c||0,st:h.st||0,w:h.w||0};out.push(cur)}
+  else if(cur){cur.hits++;cur.ren++;cur.ball+=h.ball||0}});
+ const used=out.reduce((a,x)=>a+x.r,0);const left=Math.max(0,t.R-used);
+ if(left>0||!out.length||(s.seg&&(s.sc||s.ss||s.sw)))out.push({r:left,hits:0,ren:0,ball:0,lt:0,lc:0,ls:0,c:+s.sc||0,st:+s.ss||0,w:+s.sw||0});
+ const R=out.reduce((a,x)=>a+x.r,0);
+ const split=(tot,w)=>{tot=+tot||0;const W=w.reduce((a,b)=>a+b,0);let acc=0;return w.map((x,i)=>{if(i===w.length-1)return tot-acc;const v=W>0?Math.round(tot*x/W):(i===0?tot:0);acc+=v;return v})};
+ const bp=+s.bp||250,ex=+s.ex||4,lend=1000/bp;
+ const g=gotOf(s);
+ // 当たりごとの投資: 実戦タブで記録した区切りの投資。古い記録は回転数の比率で割り振る
+ const cs=s.seg?out.map(x=>x.c):split(s.inv,out.map(x=>x.r)),ss=s.seg?out.map(x=>x.st):out.map(()=>0),ws=s.seg?out.map(x=>x.w):split(s.win,out.map(x=>x.r));
+ const gs=split(g.got+out.reduce((a,x)=>a+x.ls,0),out.map(x=>x.ball));
+ // 1回転あたりの期待出玉: メーカー出玉率が千円約18回転で実現する値(実質出玉・右の削り0での振分・継続率からの計算と一致)
+ const bpr=(D.evBase==='s1'?RATE[0]:t.rate)/100*250/FS;
+ return out.map((x,i)=>{
+  // 現金・貯玉の途中で当たった残り玉は打っていないので、投資と回収の両方から除く(収支は変わらない)
+  const lcY=Math.min(cs[i],Math.round(x.lc*lend)),lcB=Math.round(lcY/ex);
+  const lsB=Math.min(ss[i],x.ls);
+  const cash=cs[i]-lcY,stock=ss[i]-lsB,pay=Math.max(0,gs[i]-lcB-x.ls);
+  const ev=Math.round(x.r*bpr*ex-(cash+(stock+ws[i])*ex));
+  return {...x,cash,stock,win:ws[i],pay,lcY,lsB,ev}});
+}
+function lkx(s){return sumView(s)+segView(s)+`<div class="hg">パチ太郎連携コード</div><div class="code" id="code">${esc(exportCode(s))}</div>`}
+function sumView(s){const t=stats(s);const g=gotOf(s);const sg=segs(s);
+ const cash=sg.reduce((a,x)=>a+x.cash,0),stock=sg.reduce((a,x)=>a+x.stock,0),win=sg.reduce((a,x)=>a+x.win,0),bp=+s.bp||250,ex=+s.ex||4;
+ const ri=cash+(stock+win)*(1000/bp);const rr=ri>0?t.R/(ri/1000):0;const lcY=sg.reduce((a,x)=>a+x.lcY,0),lsB=sg.reduce((a,x)=>a+x.lsB,0);
+ const pay=sg.reduce((a,x)=>a+x.pay,0);const profit=Math.round(pay*ex-(cash+(stock+win)*ex));
+ return `<div class="kv"><div><label>回転率（打った分）</label><b>${rr>0?rr.toFixed(1):'-'}<small style="font-size:13px"> 回/千円</small></b></div><div><label>収支（目安）</label><b style="color:${profit>=0?'var(--tl)':'var(--rd)'}">${profit>=0?'+':''}${fmt(profit)}円</b></div></div>
+ <p class="note">回収（当たりで得た玉）＝ 持ち玉で打った玉＋最後に残った玉−持ってきた玉 ＝ <b>${fmt(g.got)}発</b>${g.fb?'。<span style="color:var(--sd)">最後に残った玉が未入力のため、今は実質出玉の理論値（1R＝140個）で計算しています</span>':''}。各当たりへは払い出しの比率で割り振ります。${lcY||lsB?`<br>当たった時に残っていた玉（現金分${fmt(lcY)}円・貯玉${fmt(lsB)}玉）は打っていないので、投資と回収の両方から除いて送ります。回転率と期待値は打った分で計算し、収支は変わりません。`:''}</p>`}
+function toRecs(s){return segs(s).map((x,i)=>({xid:'pbnavi-'+s.id+'-'+i,kind:'pachi',date:s.date,store:s.store||'',modelName:D.model,cut:true,
+ cash:x.cash,stock:x.stock,win:x.win,rotations:x.r,payoutBalls:x.pay,hitCount:x.hits,kakuhenCount:x.lt,renchanCount:x.ren,maxRenchan:x.hits,expectedManual:x.ev}))}
+function exportCode(s){return JSON.stringify({type:'pachitaro-sessions',v:2,src:'PHANTOM NAVI',sessions:toRecs(s)})}
+function segView(s){const g=segs(s);const t=stats(s);const ev=g.reduce((a,x)=>a+x.ev,0);
+ return `<div class="hg">送られる区切り記録（${g.length}件）</div><div class="log" style="max-height:none">${g.map((x,i)=>`<div><span>${i+1}. ${fmt(x.r)}回転 → ${x.hits?`<b>${x.hits}連</b> ${fmt(x.pay)}発`:'当たりなし（ヤメ）'}</span><span>${x.ev>=0?'+':''}${fmt(x.ev)}円</span></div>`).join('')}</div>
+ <p class="note">期待値の合計 <b style="color:${ev>=0?'var(--tl)':'var(--rd)'}">${ev>=0?'+':''}${fmt(ev)}円</b>（回転数 × 1回転あたり${((D.evBase==='s1'?RATE[0]:t.rate)/100*250/FS).toFixed(1)}発 − 打った投資。出玉率${(D.evBase==='s1'?RATE[0]:t.rate).toFixed(1)}%・等価ボーダー約${(FS*100/(D.evBase==='s1'?RATE[0]:t.rate)).toFixed(1)}回で計算した目安）</p><div class="row" style="margin-top:6px"><button class="btn s ${D.evBase!=='s1'?'p':''}" data-evb="est">推定設定で計算</button><button class="btn s ${D.evBase==='s1'?'p':''}" data-evb="s1">設定1で計算（辛め）</button></div><p class="note">1回転あたりの期待出玉は、実質出玉（1R＝140個）と右の削り0で振分・継続率から計算した値で、メーカーの出玉率とそろいます。回転数は実測なので、入賞のぶれは期待値の側に入り、パチ太郎のヒキ強度には大当たりの運だけが残ります。現金・持ち玉は回転数の比率で各区切りに割り振っています。</p>`}
+function parseStores(txt){const out=[];
+ String(txt).split(/\r?\n|(?=PTS1:)/).forEach(l=>{const m=l.trim().match(/^PTS1:(.+)$/);if(!m)return;const f=m[1].split('|');const name=(f[0]||'').trim();if(!name)return;
+  const bp=Number(f[1]),ex=Number(f[2]);out.push({name,bp:bp>0?bp:250,ex:ex>0?ex:4,eq:f[3]==='1'})});
+ return out}
+function linkView(){
+ const s=S();
+ const cur=s?`<div class="card"><h2>この実戦の情報</h2>
+ <div class="g2"><div class="f"><label for="st2">店舗</label><input id="st2" list="stl2" value="${esc(s.store)}"><datalist id="stl2">${D.stores.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div><div class="f"><label for="dn2">台番号</label><input id="dn2" value="${esc(s.dai)}"></div>
+ ${s.seg?(()=>{const T=tot(s);return `<div class="f"><label>投資の合計（実戦タブで記録）</label><div class="code" style="color:var(--ink);font-size:15px">現金 ${fmt(T.cash)}円${T.stock?'／貯玉 '+fmt(T.stock)+'玉':''}${T.win?'／持ち玉 '+fmt(T.win)+'玉':''}</div></div><div></div>`})():`<div class="f"><label for="inv">現金投資（円）</label><input id="inv" inputmode="numeric" value="${esc(s.inv||'')}" placeholder="0"></div>
+ <div class="f"><label for="win">持ち玉で打った玉（発）</label><input id="win" inputmode="numeric" value="${esc(s.win||'')}" placeholder="0"></div>`}
+ <div class="f"><label for="bp">貸玉（玉/1000円）</label><input id="bp" inputmode="numeric" value="${esc(s.bp)}"></div>
+ <div class="f"><label for="ex">換金率（円/玉）</label><input id="ex" inputmode="decimal" value="${esc(s.ex)}"></div>
+ <div class="f"><label for="last2">最後に残った玉数</label><input id="last2" inputmode="numeric" value="${esc(s.last??'')}" placeholder="ヤメ時に入力"></div>
+ <div class="f"><label for="carry">前の台から持ってきた玉</label><input id="carry" inputmode="numeric" value="${esc(s.carry||'')}" placeholder="0"></div></div>
+ <div id="lkx">${lkx(s)}</div>
+ <div class="row"><button class="btn p" data-copy="code">コードをコピー</button><button class="btn w" id="fin">実戦を終了して保存</button></div>
+ <p class="note">パチ太郎の「他アプリから記録を取り込む」に貼り付けると、当たりごとの区切り記録として追加され、ハマりと期待値に反映されます。同じ実戦を送り直すと上書き更新されます。</p></div>`:startView();
+ const stores=`<div class="card"><h2>パチ太郎の店舗を読み込む</h2>
+ <p class="note" style="margin-top:0">パチ太郎の「店舗コードをコピー」で出したコード（PTS1: で始まる行）を貼り付けてください。同じ名前の店舗は上書きします。</p>
+ <textarea id="stc" rows="3" placeholder="PTS1:駅前ホール|250|4|1" style="margin-top:8px"></textarea>
+ <div class="row"><button class="btn p" id="stimp">店舗を読み込む</button></div>
+ ${D.stores.length?`<div class="hist" style="margin-top:8px">${D.stores.map((x,i)=>`<div><span>${esc(x.name)}<br><small class="mono" style="color:var(--mut)">${x.bp}玉/千円・${x.ex}円/玉${x.eq?'（等価）':''}</small></span><button class="btn s" data-stdel="${i}">削除</button></div>`).join('')}</div>`:''}
+ <div class="f" style="margin-top:12px"><label for="mdl">パチ太郎での機種名（登録済みの名前と同じにすると機種がひも付きます）</label><input id="mdl" value="${esc(D.model)}"></div></div>`;
+ const hist=D.sessions.length?`<div class="card"><h2>過去の実戦</h2><div class="hist">${D.sessions.slice().reverse().map(x=>{const t=stats(x);return `<div><span>${esc(x.date)} ${esc(x.store)} ${esc(x.dai)}番<br><small class="mono" style="color:var(--mut)">${fmt(t.R)}回転 初当り${t.nh} / ${fmt(t.balls)}発 ${t.ex.has(1)?'／設定1否定':''}</small></span><button class="btn s" data-cp="${x.id}">連携コード</button></div>`}).join('')}</div></div>`:'';
+ return cur+stores+hist+`<div class="card"><h2>バックアップと復元</h2><p class="note" style="margin-top:0">機種変更やブラウザの掃除の前に、コードを保存しておいてください。</p>
+ <div class="row"><button class="btn" id="bk">バックアップをコピー</button><button class="btn" id="rs">復元する</button></div>
+ <div class="row"><button class="btn" id="wipe" style="color:var(--rd);border-color:#6a2a33">全データを消去</button></div></div>`;
+}
+
+function render(){
+ nav();
+ const cs=S();
+ // 更新前に始めた実戦でも、まだ当たりも投資もなければ投資パネルを使えるようにする
+ if(cs&&!cs.seg&&!cs.hits.length&&!(+cs.inv)&&!(+cs.win)){Object.assign(cs,{seg:true,pm:'cash',sc:0,ss:0,sw:0,ilog:[]});save()}document.body.dataset.st=cs?cs.state:'normal';
+ $('hst').innerHTML=cs?`<i></i>${esc(ST[cs.state].n.replace('Phantom BREAK ','PB '))}<br>${esc(cs.store||'')} ${cs.dai?esc(cs.dai)+'番':''}`:'<i></i>STANDBY';
+ const v={play:playView,judge:judgeView,dist:distView,hall:hallView,dex:dexView,link:linkView}[tab]();
+ $('app').innerHTML=v;
+}
+function copy(text,msg){try{navigator.clipboard.writeText(text).then(()=>toast(msg||'コピーしました'),()=>showText(text))}catch(e){showText(text)}}
+function showText(text){modal(`<h2 style="margin-top:0;font-size:17px">手動でコピーしてください</h2><textarea rows="6" readonly>${esc(text)}</textarea><div class="row"><button class="btn p" data-close>閉じる</button></div>`)}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
+ if(b.dataset.hday){hallDay=hallDay===b.dataset.hday?'':b.dataset.hday;render();return}
+ if(b.dataset.hm){const ym=hallMonth||today().slice(0,7);let [y,m]=ym.split('-').map(Number);m+=+b.dataset.hm;if(m<1){m=12;y--}if(m>12){m=1;y++}hallMonth=y+'-'+String(m).padStart(2,'0');hallDay='';render();return}
+ if(b.dataset.go){tab=b.dataset.go;render();scrollTo(0,0);return}
+ if(b.id==='go'){newSession($('st').value.trim(),$('dn').value.trim(),$('mo').checked);return}
+ if(b.dataset.hit!=null){const s=S();const hb=HB[s.state][+b.dataset.hit];
+  if(s.state==='normal'){hitModal(+b.dataset.hit);return}
+  if(false){modal(`<h2 style="margin-top:0;font-size:17px">回転数が未入力です</h2><p>当たった回転数を入れると、初当り確率と設定推測に使えます。このまま記録しますか？</p><div class="row"><button class="btn p" data-force="${b.dataset.hit}">0回転で記録</button><button class="btn" data-close>入力する</button></div>`);return}
+  hit(hb);return}
+ if(b.dataset.force!=null){closeM();hit(HB[S().state][+b.dataset.force]);return}
+ if(b.id==='undo'){undo();return}
+ if(b.dataset.pm){const s=S();s.pm=b.dataset.pm;save();render();return}
+ if(b.dataset.add){const s=S();const k={cash:'sc',stock:'ss',win:'sw'}[s.pm||'cash'];s.ilog=s.ilog||[];
+  if(b.dataset.add==='undo'){const l=s.ilog.pop();if(l){s[l.k]=Math.max(0,(+s[l.k]||0)-l.v)}}
+  else{const v=+b.dataset.add;s[k]=(+s[k]||0)+v;s.ilog.push({k,v})}
+  save();render();return}
+ if(b.dataset.hok!=null){const s=S();const r=($('hr').value||'').replace(/\D/g,'');const l=(($('hl')||{}).value||'').replace(/\D/g,'');
+  s.cnt=r;if(s.pm==='stock'){s.ls=l;s.lc=''}else if(s.pm==='cash'){s.lc=l;s.ls=''}else{s.lc='';s.ls=''}
+  closeM();hit(HB.normal[+b.dataset.hok]);return}
+ if(b.dataset.hint){addHint(b.dataset.hint);return}
+ if(b.dataset.ph!=null){const s=S();s.phantom=b.dataset.ph==='1';s.warn=null;save();render();toast(s.phantom?'PHANTOMモード濃厚！ヤメ厳禁':'通常の見た目。判断はお任せ');return}
+ if(b.dataset.copy){copy($(b.dataset.copy).textContent);return}
+ if(b.dataset.cp){const x=D.sessions.find(y=>String(y.id)===b.dataset.cp);if(x)copy(exportCode(x),'連携コードをコピー');return}
+ if(b.id==='fin'){const s=S();modal(`<h2 style="margin-top:0;font-size:17px">実戦を終了しますか？</h2>${s.warn||s.phantom?'<p style="color:var(--rd);font-weight:700">PHANTOMモードの可能性が残っています。本当にヤメますか？</p>':''}<p>ヤメた時点の回転数（${esc(s.cnt||0)}回転）も総回転に含めて保存します。</p><div class="f"><label for="lastb">最後に残った玉数（全部打ち切ったら0）</label><input id="lastb" inputmode="numeric" value="${esc(s.last??'')}" placeholder="例：3250"></div><p class="note" style="margin-top:0">パチ太郎へ送る回収（当たりで得た玉）の計算に使います。</p><div class="row"><button class="btn w" id="fin2">終了して保存</button><button class="btn" data-close>続ける</button></div>`);return}
+ if(b.id==='fin2'){const s=S();s.rot+=(+s.cnt||0);s.cnt='';s.end=Date.now();s.warn=null;D.sessions.push(s);D.cur=null;save();closeM();tab='link';render();toast('保存しました');return}
+ if(b.dataset.evb){D.evBase=b.dataset.evb;save();render();return}
+ if(b.id==='stimp'){const l=parseStores($('stc').value);if(!l.length){toast('PTS1: のコードが見つかりません');return}l.forEach(x=>{const i=D.stores.findIndex(y=>y.name===x.name);if(i>=0)D.stores[i]=x;else D.stores.push(x)});save();render();toast(l.length+'店舗を読み込みました');return}
+ if(b.dataset.stdel!=null){D.stores.splice(+b.dataset.stdel,1);save();render();return}
+ if(b.id==='rst'){const s=S();modal(`<h2 style="margin-top:0;font-size:18px">この実戦をリセットしますか？</h2><p>今の実戦の当たり・投資・示唆の記録をすべて消して、開始画面に戻ります。</p><p class="note">保存済みの過去の実戦と、パチ太郎の店舗の読み込みはそのまま残ります。この実戦で記録した示唆は図鑑からも外します。</p><div class="row"><button class="btn w" id="rst2">リセットする</button><button class="btn" data-close>やめる</button></div>`);return}
+ if(b.id==='rst2'){const s=S();if(s){s.hints.forEach(x=>{const d=D.dex[x.id];if(d){d.n--;if(d.n<=0)delete D.dex[x.id]}})}D.cur=null;save();closeM();tab='play';render();scrollTo(0,0);toast('リセットしました');return}
+ if(b.id==='wipe'){modal(`<h2 style="margin-top:0;font-size:18px">全データを消去しますか？</h2><p>今の実戦、過去の実戦、示唆図鑑、読み込んだ店舗をすべて消します。元には戻せません。</p><p class="note">念のため、先に「バックアップをコピー」で保存しておくのがおすすめです。</p><div class="row"><button class="btn w" id="wipe2">すべて消去する</button><button class="btn" data-close>やめる</button></div>`);return}
+ if(b.id==='wipe2'){D={cur:null,sessions:[],dex:{},stores:[],model:D.model};save();closeM();tab='play';render();scrollTo(0,0);toast('すべて消去しました');return}
+ if(b.id==='bk'){copy('PBK1.'+enc(D),'バックアップをコピー');return}
+ if(b.id==='rs'){modal(`<h2 style="margin-top:0;font-size:17px">バックアップから復元</h2><textarea id="rsv" rows="5" placeholder="PBK1. から始まるコードを貼り付け"></textarea><p class="note">今のデータは上書きされます。</p><div class="row"><button class="btn p" id="rs2">復元</button><button class="btn" data-close>やめる</button></div>`);return}
+ if(b.id==='rs2'){try{const v=$('rsv').value.trim();if(!v.startsWith('PBK1.'))throw 0;const o=dec(v.slice(5));if(!o||!Array.isArray(o.sessions))throw 0;D=o;D.dex=D.dex||{};D.stores=D.stores||[];D.model=D.model||'eSAO ファントム・バレット';save();closeM();render();toast('復元しました')}catch(err){toast('コードを読み取れません')}return}
+ if(b.hasAttribute('data-close')){closeM();return}
+});
+document.addEventListener('input',e=>{
+ const s=S();const id=e.target.id;
+ if(id==='mdl'){D.model=e.target.value;save();const c=$('code');if(c&&s)c.textContent=exportCode(s);return}
+ if(id==='cnt'&&s){s.cnt=e.target.value.replace(/\D/g,'');save();return}
+ if(id==='lc'&&s){s.lc=e.target.value.replace(/\D/g,'');save();return}
+ if(id==='lastb'&&s){s.last=e.target.value.replace(/\D/g,'');save();return}
+ if(id==='carry'&&s){s.carry=e.target.value.replace(/\D/g,'');save();const c=$('lkx');if(c)c.innerHTML=lkx(s);return}
+ if(id==='last2'&&s){s.last=e.target.value.replace(/\D/g,'');save();const c=$('lkx');if(c)c.innerHTML=lkx(s);return}
+ if(!s)return;
+ if(id==='st2'){s.store=e.target.value;const so=D.stores.find(x=>x.name===s.store);if(so){s.bp=so.bp;s.ex=so.ex;save();render();return}save()}
+ if(id==='dn2'){s.dai=e.target.value;save()}
+ if(id==='inv'){s.inv=e.target.value.replace(/\D/g,'');save()}
+ if(id==='win'){s.win=e.target.value.replace(/\D/g,'');save()}
+ if(id==='bp'){s.bp=e.target.value;save()}
+ if(id==='ex'){s.ex=e.target.value;save()}
+ if(['inv','win','bp','ex','dn2','st2'].includes(id)){const c=$('lkx');if(c)c.innerHTML=lkx(s)}
+});
+document.addEventListener('change',e=>{
+ const s=S();
+ if(e.target.id==='ph'&&s){s.phantom=e.target.checked;save();render()}
+ if(e.target.id==='dall'){distAll=e.target.checked;render()}
+ if(e.target.id==='hst2'){hallStore=e.target.value;hallDay='';render()}
+});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+render();
+}
+</script>
+</body>
+</html>

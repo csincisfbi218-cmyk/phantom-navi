@@ -281,7 +281,7 @@ const HN=[
  {g:'LTリザルト画面',it:[{id:'r1',l:'休息',e:{min:2},d:'設定2以上'},{id:'r2',l:'明日奈',e:{min:4},d:'設定4以上'},{id:'r3',l:'夏祭り',e:{eq:6},d:'設定6'},{id:'r4',l:'詩乃',e:{w:1},d:'高設定(強)'},{id:'r5',l:'シノン',e:{w:1},d:'高設定(弱)'},{id:'r6',l:'シノン＆キリト①',e:{w:1},d:'設定5(弱)'},{id:'r7',l:'シノン＆キリト②',e:{w:1},d:'偶数(弱)'}]},
  {g:'初回BONUS履歴のキャラ',it:[{id:'c1',l:'和人',e:{min:2},d:'設定2以上'},{id:'c2',l:'詩乃',e:{min:4},d:'設定4以上'},{id:'c3',l:'明日奈',e:{eq:6},d:'設定6'},{id:'c4',l:'シノン',e:{w:1},d:'偶数設定'},{id:'c5',l:'キリト',e:{w:1},d:'設定5'},{id:'c6',l:'デス・ガン',e:{not:[4]},d:'設定4否定'}]},
  {g:'CHECK-SIX演出',it:[{id:'x1',l:'色反転ver.',e:{w:1},d:'高設定'},{id:'x2',l:'ムービーver.',e:{w:1},d:'高設定期待'}]},
-{g:'フェアスタおみくじ（調査中）',it:[{id:'k1',l:'おみくじ：キリトの仲間',e:{w:1},d:'金トロフィー相当!?（調査中）'},{id:'k2',l:'おみくじ：ユイ＆アスナ',e:{w:1},d:'虹トロフィー相当!?（調査中）'}]},
+{g:'フェアスタおみくじ（調査中）',it:[{id:'k1',l:'おみくじ：キリトの仲間',e:{w:1},d:'金トロフィー相当!?（調査中）'},{id:'k2',l:'おみくじ：ユイ＆アスナ',e:{w:1},d:'虹トロフィー相当!?（調査中）'},{id:'k3',l:'おみくじ：シノン',e:{w:1},d:'調査中'},{id:'k4',l:'おみくじ：和人',e:{w:1},d:'調査中'},{id:'k5',l:'おみくじ：詩乃',e:{w:1},d:'調査中'},{id:'k6',l:'おみくじ：明日奈',e:{w:1},d:'調査中'},{id:'k7',l:'おみくじ：シノン＆キリト',e:{w:1},d:'調査中'}]},
 {g:'演出・映像（示唆内容は未公表）',it:[{id:'m1',l:'BoB予選ムービー「第3回」が赤',e:{w:1},d:'設定示唆'},{id:'m2',l:'vsデス・ガン キリト反撃映像',e:{w:1},d:'設定示唆'},{id:'m3',l:'vsデス・ガン 銃破壊映像',e:{w:1},d:'設定示唆'}]}
 ];
 const HALL=HN.flatMap(g=>g.it.map(i=>({...i,g:g.g})));
@@ -421,7 +421,8 @@ function playView(){
   <div><span>33回転目のCHECK-SIXランプ ${s.hints.some(x=>x.id==='lr'||x.id==='lg')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button></div>
   <div><span>メニューの初回BONUS履歴キャラを確認 ${s.hints.some(x=>x.id[0]==='c')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-go="judge">記録へ</button></div>
   <div><span>ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div>
-  <div><span>左上のゲーム数カウンターが紫、ノイズ3回・強ノイズならPHANTOMモード濃厚</span></div></div></div>`:'';
+  <div><span>左上のゲーム数カウンターが紫、ノイズ3回・強ノイズならPHANTOMモード濃厚</span></div>
+  <div><span>コンプリート機能あり。1日の払出上限に達すると遊技終了（事前に台から告知）</span></div></div></div>`:'';
  const log=[...s.hits].reverse().slice(0,12).map(h=>{const b=Object.values(HB).flat().find(x=>x.k===h.k);return `<div><span>${h.k==='end'?'LT終了':ST[h.from].n.replace('Phantom BREAK ','')+'　<b>'+h.ball+'</b>個'}${h.r!=null?'（'+h.r+'回転）':''}</span><span>${hm(h.t)}</span></div>`}).join('');
  return `${warn}<div class="card">${lamp}${s.state==='normal'&&s.seg?invPanel(s):''}${route}
   <div class="state"><div><b>${st.n}</b><small>${st.s}${s.state==='normal'?'　当たったら出玉のボタンをタップ':''}</small></div>${bul}</div>
@@ -452,7 +453,7 @@ function judgeView(){
   <div class="kv"><div><label>推定出玉率</label><b>${t.rate.toFixed(1)}%</b></div><div><label>弱い示唆</label><b style="font-size:16px">${t.wk.length?t.wk.map(h=>esc(h.d)).join('・'):'なし'}</b></div></div>
   <p class="note">数値は初当り確率と通常時の振分（1500／450／300）から計算しています。設定1と2はほぼ差がなく、1日の記録では見分けられません。決め手は下の濃厚系示唆です。450個の割合は公表値、設定2・4・5の1500個の割合は未公表のため推定値です。</p></div>
   <div class="card"><h2>示唆を記録（もう一度タップで取り消し）</h2>${hints}
-  <p class="note">フェアスタおみくじの「キリトの仲間」「ユイ＆アスナ」は示唆内容が調査中のため、記録だけで設定の計算には使いません。追撃おみくじのキャラ別の示唆と、ゼロゲージコインの種類は、内容が判明したらアップデートで追加します。客待ちデモの右上に「ON」が出ている店は、トロフィーの出方をホールが変えています（店舗カスタマイズ）。</p></div>`;
+  <p class="note">フェアスタおみくじ（おおむね2,500個打ち込むごとに出現）のキャラは、キリト以外は示唆内容が調査中のため、記録だけで設定の計算には使いません。デス・ガンは実戦タブの「PHANTOMモードのサイン」で記録します。追撃おみくじのキャラ別の示唆と、ゼロゲージコインの種類は、内容が判明したらアップデートで追加します。客待ちデモの右上に「ON」が出ている店は、トロフィーの出方をホールが変えています（店舗カスタマイズ）。</p></div>`;
 }
 
 function distView(){

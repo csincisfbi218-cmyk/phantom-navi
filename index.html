@@ -559,7 +559,9 @@ function sumView(s){const t=stats(s);const g=gotOf(s);const sg=segs(s);
  return `<div class="kv"><div><label>回転率（打った分）</label><b>${rr>0?rr.toFixed(1):'-'}<small style="font-size:13px"> 回/千円</small></b></div><div><label>収支（目安）</label><b style="color:${profit>=0?'var(--tl)':'var(--rd)'}">${profit>=0?'+':''}${fmt(profit)}円</b></div></div>
  <p class="note">回収（当たりで得た玉）＝ 持ち玉で打った玉＋最後に残った玉−持ってきた玉 ＝ <b>${fmt(g.got)}発</b>${g.fb?'。<span style="color:var(--sd)">最後に残った玉が未入力のため、今は実質出玉の理論値（1R＝140個）で計算しています</span>':''}。各当たりへは払い出しの比率で割り振ります。${lcY||lsB?`<br>当たった時に残っていた玉（現金分${fmt(lcY)}円・貯玉${fmt(lsB)}玉）は打っていないので、投資と回収の両方から除いて送ります。回転率と期待値は打った分で計算し、収支は変わりません。`:''}</p>`}
 function toRecs(s){return segs(s).map((x,i)=>({xid:'pbnavi-'+s.id+'-'+i,kind:'pachi',date:s.date,store:s.store||'',modelName:D.model,cut:true,
- cash:x.cash,stock:x.stock,win:x.win,rotations:x.r,payoutBalls:x.pay,hitCount:x.hits,kakuhenCount:x.lt,renchanCount:x.ren,maxRenchan:x.hits,expectedManual:x.ev}))}
+ cash:x.cash,stock:x.stock,win:x.win,rotations:x.r,payoutBalls:x.pay,hitCount:x.hits,kakuhenCount:x.lt,renchanCount:x.ren,maxRenchan:x.hits,expectedManual:x.ev,
+ // v1.2 追加のみ: 実戦の貸玉(玉/千円)と換金率(円/玉)。パチ太郎の店舗データと同じ項目名・単位
+ ballsPer1000:+s.bp>0?+s.bp:250,exchangeRate:+s.ex>0?+s.ex:4}))}
 function exportCode(s){return JSON.stringify({type:'pachitaro-sessions',v:2,src:'PHANTOM NAVI',sessions:toRecs(s)})}
 function segView(s){const g=segs(s);const t=stats(s);const ev=g.reduce((a,x)=>a+x.ev,0);
  return `<div class="hg">送られる区切り記録（${g.length}件）</div><div class="log" style="max-height:none">${g.map((x,i)=>`<div><span>${i+1}. ${fmt(x.r)}回転 → ${x.hits?`<b>${x.hits}連</b> ${fmt(x.pay)}発`:'当たりなし（ヤメ）'}</span><span>${x.ev>=0?'+':''}${fmt(x.ev)}円</span></div>`).join('')}</div>

@@ -59,13 +59,16 @@ main{padding-top:14px}
 .card h2::before{content:"";width:16px;height:16px;flex:none;background:radial-gradient(circle,var(--ac) 0 2px,transparent 3px),conic-gradient(from 45deg,var(--ac) 0 10%,transparent 0 25%,var(--ac) 0 35%,transparent 0 50%,var(--ac) 0 60%,transparent 0 75%,var(--ac) 0 85%,transparent 0);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0 3px,transparent 3px 5px,#000 5px 8px);mask:radial-gradient(circle,#000 0 3px,transparent 3px 5px,#000 5px 8px)}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 
-.lamp{position:relative;background:linear-gradient(180deg,#020203,#0a0605);border:1px solid #33241d;padding:14px 10px 12px;display:grid;grid-template-columns:1.3fr 1fr .8fr 1fr;gap:6px;box-shadow:inset 0 0 30px #000,0 0 0 4px #0c0d0f,0 0 0 5px #2a2f35}
+.lamp{position:relative;background:linear-gradient(180deg,#020203,#0a0605);border:1px solid #33241d;padding:14px 10px 12px;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:8px 6px;box-shadow:inset 0 0 30px #000,0 0 0 4px #0c0d0f,0 0 0 5px #2a2f35}
 .lamp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 3px,#0004 3px 4px);pointer-events:none}
-.lamp div{text-align:center}
+.lamp div{text-align:center;min-width:0}
+.lamp .big{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
 .lamp label{display:block;font-size:11px;color:#9a7f70;margin-bottom:2px}
 .lamp .v,.lamp input{font:28px/1.15 DSEG,"Share Tech Mono",monospace;color:var(--led);text-shadow:0 0 6px #ff6a3dcc,0 0 18px #ff3d1d66}
-.lamp .v.s{font-size:19px;line-height:1.6}
+.lamp .v.s{font-size:18px;line-height:1.5;white-space:nowrap}
+.lamp .v.s small{font-size:10px;color:#9a7f70;text-shadow:none;margin-left:2px}
 .lamp input{background:transparent;border:0;border-bottom:1px dashed #6a3b2e;padding:0;text-align:center;clip-path:none}
+.lamp input{width:100%;font-size:34px}
 .lamp input::placeholder{color:#3a1a12}
 
 .route{display:flex;align-items:center;margin:14px 0 4px}
@@ -374,6 +377,8 @@ function startView(){
 }
 
 const PM={cash:{l:'現金',u:'円',adds:[500,1000]},stock:{l:'貯玉',u:'玉',adds:[125,250]},win:{l:'持ち玉',u:'玉',adds:[125,250]}};
+// 打ちながらの回転率(回/千円)。投資(現金＋貯玉・持ち玉を千円換算)と総回転から。投資がなければ ---
+function rrNow(s,t){const T=tot(s),bp=+s.bp||250;const yen=T.cash+(T.stock+T.win)*(1000/bp);if(!(yen>0)||!t.R)return '---';return (t.R/(yen/1000)).toFixed(1)}
 function tot(s){if(!s.seg)return {cash:+s.inv||0,stock:0,win:+s.win||0};
  const h=s.hits.filter(x=>x.from==='normal'&&x.k!=='end');
  return {cash:h.reduce((a,x)=>a+(x.c||0),0)+(+s.sc||0),stock:h.reduce((a,x)=>a+(x.st||0),0)+(+s.ss||0),win:h.reduce((a,x)=>a+(x.w||0),0)+(+s.sw||0)}}
@@ -394,10 +399,11 @@ function playView(){
  const last=[...s.hits].reverse().find(h=>h.from==='normal'&&h.k!=='end');
  const prob=t.nh?'1/'+fmt(t.R/t.nh):'---';
  const lamp=`<div class="lamp">
-  <div><label for="cnt">回転数</label>${s.state==='normal'?`<input id="cnt" inputmode="numeric" value="${esc(s.cnt)}" placeholder="0" aria-label="現在の回転数">`:`<div class="v">${'-- '}</div>`}</div>
-  <div><label>総回転</label><div class="v s">${fmt(t.R)}</div></div>
+  <div class="big"><label for="cnt">回転数</label>${s.state==='normal'?`<input id="cnt" inputmode="numeric" value="${esc(s.cnt)}" placeholder="0" aria-label="現在の回転数">`:`<div class="v">${'-- '}</div>`}</div>
+  <div><label>総回転</label><div class="v s" id="lmR">${fmt(t.R)}</div></div>
   <div><label>初当り</label><div class="v">${t.nh}</div></div>
-  <div><label>確率</label><div class="v s">${prob}</div></div></div>`;
+  <div><label>確率</label><div class="v s" id="lmP">${prob}</div></div>
+  <div><label>回転率<small style="font-size:9px">（回/千円）</small></label><div class="v s" id="lmRR">${rrNow(s,t)}</div></div></div>`;
  const btns=HB[s.state].map((b,i)=>`<button class="hb ${b.big?'big':''} ${b.end?'end':''}" data-hit="${i}"><b>${b.l}${b.ball?'<small>個</small>':''}</b><span>${b.d}</span></button>`).join('');
  const BS='<svg viewBox="0 0 13 38"><path d="M6.5 0C10 4 11 8 11 12H2C2 8 3 4 6.5 0z" fill="#e9bb63"/><rect x="2" y="12" width="9" height="22" fill="#a77c2e"/><rect x="1" y="34" width="11" height="4" fill="#6b4e1c"/></svg>';
  const bul=st.b?`<div class="bul" aria-hidden="true">${BS.repeat(3)}</div>`:'';
@@ -658,7 +664,7 @@ document.addEventListener('pointerup',e=>{const t=e.target;if(t.tagName!=='INPUT
 document.addEventListener('input',e=>{
  const s=S();const id=e.target.id;
  if(id==='mdl'){D.model=e.target.value;save();const c=$('code');if(c&&s)c.textContent=exportCode(s);return}
- if(id==='cnt'&&s){s.cnt=e.target.value.replace(/\D/g,'');save();return}
+ if(id==='cnt'&&s){s.cnt=e.target.value.replace(/\D/g,'');save();const t=stats(s);const q=(i,v)=>{const el=$(i);if(el)el.innerHTML=v};q('lmR',fmt(t.R));q('lmP',t.nh?'1/'+fmt(t.R/t.nh):'---');q('lmRR',rrNow(s,t));return}
  if(id==='lc'&&s){s.lc=e.target.value.replace(/\D/g,'');save();return}
  if(id==='lastb'&&s){s.last=e.target.value.replace(/\D/g,'');save();return}
  if(id==='carry'&&s){s.carry=e.target.value.replace(/\D/g,'');save();const c=$('lkx');if(c)c.innerHTML=lkx(s);return}

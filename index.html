@@ -650,6 +650,11 @@ document.addEventListener('click',e=>{
  if(b.id==='rs2'){try{const v=$('rsv').value.trim();if(!v.startsWith('PBK1.'))throw 0;const o=dec(v.slice(5));if(!o||!Array.isArray(o.sessions))throw 0;D=o;D.dex=D.dex||{};D.stores=D.stores||[];D.model=D.model||'eSAO ファントム・バレット';save();closeM();render();toast('復元しました')}catch(err){toast('コードを読み取れません')}return}
  if(b.hasAttribute('data-close')){closeM();return}
 });
+// 数字の入力欄は、タップしたら中身を全選択。そのまま打てば上書きでき、いちいち消さなくてよい
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='INPUT'||!/numeric|decimal/.test(t.inputMode||t.getAttribute('inputmode')||''))return;
+ const sel=()=>{try{t.setSelectionRange(0,t.value.length)}catch(err){try{t.select()}catch(e2){}}};sel();setTimeout(sel,0)});
+document.addEventListener('pointerup',e=>{const t=e.target;if(t.tagName!=='INPUT'||!/numeric|decimal/.test(t.getAttribute('inputmode')||''))return;
+ setTimeout(()=>{try{t.setSelectionRange(0,t.value.length)}catch(err){}},0)},true);
 document.addEventListener('input',e=>{
  const s=S();const id=e.target.id;
  if(id==='mdl'){D.model=e.target.value;save();const c=$('code');if(c&&s)c.textContent=exportCode(s);return}

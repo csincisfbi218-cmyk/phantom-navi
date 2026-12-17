@@ -114,6 +114,10 @@ main{padding-top:14px}
 .warn h2{color:var(--rd);font-size:20px}
 .warn .pc{font:700 52px/1 "Chakra Petch",sans-serif;color:var(--rd);text-shadow:0 0 18px #ff4359aa}
 .ok{border-color:var(--tl);background:linear-gradient(160deg,#0f2b28ee,#0c1116ee)}
+.k2v{border:1px solid var(--ac);border-left:4px solid var(--ac);padding:10px 12px;margin-bottom:10px;display:grid;gap:2px}
+.k2v small{font-size:11px;color:var(--mu,#8fa1ad)}.k2v b{font-size:20px}.k2v span{font-size:14px;color:#c9d6dd}
+.k2v.ok{border-color:var(--tl)}.k2v.ok b{color:var(--tl)}.k2v.mid{border-color:var(--gd,#e9bb63)}.k2v.mid b{color:var(--gd,#e9bb63)}.k2v.ng{border-color:var(--rd)}.k2v.ng b{color:var(--rd)}
+.k2v .btn{justify-self:start;margin-top:6px}
 .chk{display:grid;gap:8px}
 .chk>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#ffffff06;border-left:2px solid var(--ac);padding:8px 10px}
 .chk>div>span{flex:1 1 160px;font-size:15px}
@@ -393,6 +397,38 @@ function hitModal(i){const s=S();const b=HB.normal[i];const pm=s.pm||'cash';
  ${pm==='win'?`<p class="note">持ち玉で打っていたので、残り玉の入力はいりません。</p>`:`<div class="f"><label for="hl">${pm==='cash'?'現金で借りた玉':'貯玉で出した玉'}が残っていたら、その玉数</label><input id="hl" inputmode="numeric" placeholder="なければ空欄のまま"></div><p class="note" style="margin-top:-4px">打っていない玉なので、回転率と期待値の計算から除きます。収支は変わりません。</p>`}
  <div class="row"><button class="btn p" data-hok="${i}">記録する</button><button class="btn" data-close>やめる</button></div>`);
  setTimeout(()=>{const e=$('hr');if(e&&!e.value)e.focus()},50)}
+// 2kチェック：座って2k（朝イチは33回転）打つ間の情報収集と、続ける／移動の判断
+function k2Verdict(s,yen){const H=new Set(s.hints.map(x=>x.id)),k=s.k2||{},has=a=>a.some(x=>H.has(x));
+ if(has(['c3','t5','r3']))return ['ok','閉店まで打つ','設定6濃厚の示唆あり'];
+ if(has(['c2','t2','t3','t4','r2']))return ['ok','続ける','設定4以上濃厚。設定5・6はトロフィーなどで見分ける'];
+ if(has(['lr','c1','t1','r1']))return ['ok','続ける','設定1否定。設定2もあるので、設定4以上の示唆を待つ'];
+ if((s.psig||[]).some(x=>PS[x.k]&&PS[x.k].lv===2))return ['ok','当たるまで打つ','PHANTOMモード濃厚。450個で上位LTへ直行'];
+ if(H.has('lg'))return ['mid','最初の当たりまで打つ','設定変更（ラムクリア後でPHANTOMモード中）。設定は分からない'];
+ if(k.tsui)return ['mid','次の初当りまで打つ','追撃おみくじで設定示唆が見られる'];
+ if(H.has('c6'))return ['mid','ほかの材料で判断','デス・ガン＝設定4否定。設定1は消えない'];
+ if(yen>=2000)return ['ng','店の傾向で決める','2kでは材料なし。ホールタブで、設定を入れる日や台なら続ける。そうでなければ移動候補'];
+ return null}
+function k2Card(s,t){const k=s.k2||{};if(k.x||s.state!=='normal'||s.hits.length)return '';
+ const T=tot(s),bp=+s.bp||250,yen=Math.round(T.cash+(T.stock+T.win)*(1000/bp)),mo=!!s.morning,H=new Set(s.hints.map(x=>x.id));
+ const cnt=+s.cnt||0,done=x=>x?'<b class="done">済</b>':'';
+ const histDone=s.hints.some(x=>/^c\d/.test(x.id))||k.hist;
+ const lampDone=H.has('lr')||H.has('lg')||k.white;
+ const v=k2Verdict(s,yen);
+ const items=mo?`
+  <div><span>① メニュー → 初回BONUS履歴を見る ${done(histDone)}</span><button class="btn s" data-go="judge">キャラを記録</button><button class="btn s" data-k2="hist">なし</button></div>
+  <div><span>② 1k目・2k目：「＋1,000円」をタップ（${fmt(yen)}／2,000円）${done(yen>=2000)}</span></div>
+  <div><span>③ 33回転でCHECK-SIXランプ（<span id="k2c">${cnt}</span>／33回転）${done(lampDone)}</span><button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button><button class="btn s" data-k2="white">白</button></div>
+  <div><span>④ カウンター紫・ノイズ3回・強ノイズは下の「PHANTOMモードのサイン」でタップ。ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div>`
+ :`
+  <div><span>① 座る前：カウンターの横に「追撃 ホロおみくじ」があった ${done(k.tsui)}</span><button class="btn s" data-k2="tsui">${k.tsui?'取り消す':'あった'}</button></div>
+  <div><span>② メニュー → 初回BONUS履歴を見る（前の人の分も残る）${done(histDone)}</span><button class="btn s" data-go="judge">キャラを記録</button><button class="btn s" data-k2="hist">なし</button></div>
+  <div><span>③ 1k目・2k目：「＋1,000円」をタップ（${fmt(yen)}／2,000円）${done(yen>=2000)}</span></div>
+  <div><span>④ カウンター紫・ノイズ3回・強ノイズは下の「PHANTOMモードのサイン」でタップ（<span id="k2c">${cnt}</span>／約36回転）</span></div>`;
+ const vb=v?`<div class="k2v ${v[0]}"><small>2kの判断</small><b>${v[1]}</b><span>${v[2]}</span>${v[0]==='ng'?'<button class="btn s" data-go="hall">ホールタブを見る</button>':''}</div>`
+  :`<div class="k2v"><small>2kの判断</small><b>情報を集め中</b><span>2k（約36回転${mo?'・ランプは33回転':''}）まで打って、出た示唆をタップしてください</span></div>`;
+ return `<div class="card"><h2>2kチェック（${mo?'朝イチ':'途中から'}）</h2>${vb}<div class="chk">${items}
+  <div><span>コンプリート機能あり。1日の払出上限に達すると遊技終了（事前に台から告知）</span></div></div>
+  <div class="row" style="margin-top:8px"><button class="btn s" data-k2="close" style="margin-left:auto">このチェックを閉じる</button></div></div>`}
 function playView(){
  const s=S();if(!s)return startView();
  const t=stats(s);const st=ST[s.state];
@@ -417,12 +453,7 @@ function playView(){
   ${psBtns()}
   <div class="row" style="margin-top:6px"><button class="btn" data-ph="0">どれも出ていない</button></div></div>`}
  else if(s.phantom&&s.state==='normal'){warn=`<div class="card ok"><h2 style="color:var(--tl)">PHANTOMモード期待中</h2><p style="margin:0;font-size:15px">${s.psig&&s.psig.length?'見たサイン：<b>'+esc(PS[s.psig[s.psig.length-1].k].l)+'</b><br>':''}この状態で450個を引くとBoB FINALSへ直行します（1500個はvsキリトへ）。ヤメるのは様子を見てからに。</p><div class="row"><button class="btn s" data-ph="0">期待を解除</button></div></div>`}
- const morning=s.morning&&t.R<400?`<div class="card"><h2>朝イチチェックリスト</h2><div class="chk">
-  <div><span>33回転目のCHECK-SIXランプ ${s.hints.some(x=>x.id==='lr'||x.id==='lg')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button></div>
-  <div><span>メニューの初回BONUS履歴キャラを確認 ${s.hints.some(x=>x.id[0]==='c')?'<b class="done">記録済み</b>':''}</span><button class="btn s" data-go="judge">記録へ</button></div>
-  <div><span>ラムクリア台はPHANTOMモードから。序盤の即ヤメは損</span></div>
-  <div><span>左上のゲーム数カウンターが紫、ノイズ3回・強ノイズならPHANTOMモード濃厚</span></div>
-  <div><span>コンプリート機能あり。1日の払出上限に達すると遊技終了（事前に台から告知）</span></div></div></div>`:'';
+ const morning=k2Card(s,t);
  const log=[...s.hits].reverse().slice(0,12).map(h=>{const b=Object.values(HB).flat().find(x=>x.k===h.k);return `<div><span>${h.k==='end'?'LT終了':ST[h.from].n.replace('Phantom BREAK ','')+'　<b>'+h.ball+'</b>個'}${h.r!=null?'（'+h.r+'回転）':''}</span><span>${hm(h.t)}</span></div>`}).join('');
  return `${warn}<div class="card">${lamp}${s.state==='normal'&&s.seg?invPanel(s):''}${route}
   <div class="state"><div><b>${st.n}</b><small>${st.s}${s.state==='normal'?'　当たったら出玉のボタンをタップ':''}</small></div>${bul}</div>
@@ -639,6 +670,7 @@ document.addEventListener('click',e=>{
   s.cnt=r;if(s.pm==='stock'){s.ls=l;s.lc=''}else if(s.pm==='cash'){s.lc=l;s.ls=''}else{s.lc='';s.ls=''}
   closeM();hit(HB.normal[+b.dataset.hok]);return}
  if(b.dataset.hint){addHint(b.dataset.hint);return}
+ if(b.dataset.k2){const s=S();s.k2=s.k2||{};const k=b.dataset.k2;if(k==='tsui')s.k2.tsui=!s.k2.tsui;else s.k2[k]=1;save();render();return}
  if(b.dataset.ps){const s=S();const g=PS[b.dataset.ps];s.psig=s.psig||[];s.psig.push({k:b.dataset.ps,t:Date.now()});s.phantom=true;s.warn=null;save();render();toast(g.lv===2?'PHANTOMモード濃厚！ヤメ厳禁':'滞在の可能性アップ。様子を見てから判断を');return}
  if(b.dataset.ph!=null){const s=S();s.phantom=b.dataset.ph==='1';s.warn=null;save();render();toast(s.phantom?'PHANTOMモード濃厚！ヤメ厳禁':'通常の見た目。判断はお任せ');return}
  if(b.dataset.copy){copy($(b.dataset.copy).textContent);return}
@@ -665,7 +697,7 @@ document.addEventListener('pointerup',e=>{const t=e.target;if(t.tagName!=='INPUT
 document.addEventListener('input',e=>{
  const s=S();const id=e.target.id;
  if(id==='mdl'){D.model=e.target.value;save();const c=$('code');if(c&&s)c.textContent=exportCode(s);return}
- if(id==='cnt'&&s){s.cnt=e.target.value.replace(/\D/g,'');save();const t=stats(s);const q=(i,v)=>{const el=$(i);if(el)el.innerHTML=v};q('lmR',fmt(t.R));q('lmP',t.nh?'1/'+fmt(t.R/t.nh):'---');q('lmRR',rrNow(s,t));return}
+ if(id==='cnt'&&s){s.cnt=e.target.value.replace(/\D/g,'');save();const t=stats(s);const q=(i,v)=>{const el=$(i);if(el)el.innerHTML=v};q('lmR',fmt(t.R));q('lmP',t.nh?'1/'+fmt(t.R/t.nh):'---');q('lmRR',rrNow(s,t));q('k2c',s.cnt||0);return}
  if(id==='lc'&&s){s.lc=e.target.value.replace(/\D/g,'');save();return}
  if(id==='lastb'&&s){s.last=e.target.value.replace(/\D/g,'');save();return}
  if(id==='carry'&&s){s.carry=e.target.value.replace(/\D/g,'');save();const c=$('lkx');if(c)c.innerHTML=lkx(s);return}

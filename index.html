@@ -47,6 +47,7 @@ header .wrap{padding-top:16px;padding-bottom:16px;display:flex;align-items:cente
 .brand b{display:block;font:700 26px/1 "Chakra Petch",sans-serif;background:linear-gradient(90deg,var(--ink),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand span{display:block;font-size:12px;color:var(--mut);margin-top:4px}
 .brand small{color:var(--sd);font-weight:700}
+.gdb{position:absolute;top:5px;right:6px;width:24px!important;height:24px!important;min-height:0!important;min-width:0!important;box-sizing:border-box;padding:0!important;line-height:22px;font-size:13px!important;border-radius:50%;border:1px solid var(--ac);background:#0b1014;color:var(--ac);font-weight:900;font-size:15px;cursor:pointer}
 .hdr-st{margin-left:auto;text-align:right;font:12px "Share Tech Mono",monospace;color:var(--ac)}
 .hdr-st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);margin-right:6px;animation:pulse 1.6s infinite}
 
@@ -248,7 +249,7 @@ html.on-netlify .toast{bottom:164px}
 <header><div class="wrap">
 <div class="scope" aria-hidden="true"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="12" fill="none" stroke="#3fe0cc" stroke-width="1" opacity=".6"/><path d="M29 4v15M29 39v15M4 29h15M39 29h15" stroke="#3fe0cc" stroke-width="2"/><circle cx="29" cy="29" r="2.5" fill="#ff4359"/></svg><svg class="r" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#3fe0cc" stroke-width="2" stroke-dasharray="30 9 4 9"/><path d="M29 1l3 5h-6z" fill="#e9bb63"/></svg></div>
 <div class="brand"><b>PHANTOM NAVI</b><span><small>サラリーマンパチ太郎</small> 連携 ｜ eSAO ファントム・バレット専用</span></div>
-<div class="hdr-st" id="hst"></div>
+<div class="hdr-st" id="hst"></div><button class="gdb" data-gd="auto" aria-label="台のどこを見るかガイド">？</button>
 </div></header>
 
 <main class="wrap" id="app"></main>
@@ -409,6 +410,51 @@ function hitModal(i){const s=S();const b=HB.normal[i];const pm=s.pm||'cash';
  <div class="row"><button class="btn p" data-hok="${i}">記録する</button><button class="btn" data-close>やめる</button></div>`);
  setTimeout(()=>{const e=$('hr');if(e&&!e.value)e.focus()},50)}
 // 2kチェック：座って2k（朝イチは33回転）打つ間の情報収集と、続ける／移動の判断
+// 台のどこを見るかガイド（模式図。実機のデザインではない）
+function guideMap(mode){const mo=mode==='mo';
+ const ord=mo?{demo:1,menu:2,lamp:3,cnt:4,win:5}:{demo:1,cnt:2,tsui:3,menu:4,win:5};
+ const B=(k,x,y)=>ord[k]?`<circle cx="${x}" cy="${y}" r="15" fill="#3fe0cc"/><text x="${x}" y="${y+6}" fill="#05201c" font-size="17" font-weight="900" text-anchor="middle">${ord[k]}</text>`:'';
+ const L=(k,d,c)=>ord[k]?`<path d="${d}" stroke="${c}" stroke-width="2.5" fill="none"/>`:'';
+ return `<svg viewBox="0 0 360 300" style="width:100%;display:block;margin:6px 0 10px" font-family="sans-serif">
+ <rect x="90" y="6" width="180" height="288" rx="16" fill="#151c22" stroke="#33444f" stroke-width="2"/>
+ <rect x="102" y="20" width="156" height="170" rx="8" fill="#0b1014" stroke="#2a3740"/>
+ <rect x="114" y="46" width="132" height="90" rx="4" fill="#10202a" stroke="#3fe0cc" stroke-width="2"/>
+ <text x="180" y="98" fill="#3d5866" font-size="14" text-anchor="middle" font-weight="700">液晶</text>
+ <rect x="119" y="51" width="34" height="15" rx="3" fill="#4b2a78" stroke="#b78bff"/><text x="136" y="62" fill="#f1e6ff" font-size="9" text-anchor="middle" font-weight="900">128</text>
+ ${ord.tsui?'<rect x="156" y="52" width="28" height="13" rx="3" fill="#20313a" stroke="#e9bb63"/><text x="170" y="62" fill="#e9bb63" font-size="8" text-anchor="middle">追撃</text>':''}
+ <rect x="216" y="51" width="26" height="20" rx="3" fill="#20313a" stroke="#8fd3ff"/>
+ ${ord.lamp?'<circle cx="108" cy="92" r="5" fill="#ff4d5e"/>':''}
+ <rect x="102" y="200" width="156" height="44" rx="8" fill="#0e1418" stroke="#2a3740"/>
+ <rect x="150" y="254" width="60" height="24" rx="12" fill="#20313a" stroke="#3fe0cc"/><text x="180" y="270" fill="#bfeee7" font-size="10" text-anchor="middle" font-weight="700">ボタン</text>
+ ${L('cnt','M119 58 H40','#b78bff')}${B('cnt',28,58)}
+ ${L('tsui','M170 52 V12 H52 V30','#e9bb63')}${B('tsui',52,40)}
+ ${L('lamp','M103 92 H40','#ff4d5e')}${B('lamp',28,92)}
+ ${L('win','M242 61 H320','#8fd3ff')}${B('win',332,61)}
+ ${L('demo','M246 46 V30 H320','#9fb0bc')}${B('demo',332,30)}
+ ${L('menu','M210 266 H320','#3fe0cc')}${B('menu',332,266)}
+ </svg>`}
+function guideHTML(mode){const mo=mode==='mo';
+ const rows=mo?[
+  ['客待ちデモの右上（座る前）','「ON」なら、トロフィーの出方を店が変えている'],
+  ['メニュー → リザルト情報 → 初回BONUS履歴','和人＝設定2以上、詩乃＝設定4以上、明日奈＝設定6、デス・ガン＝設定4否定。2kチェックでタップ'],
+  ['CHECK-SIXランプ（液晶の左・33回転後）','赤＝設定2以上、緑＝設定変更、白＝デフォルト。2kチェックでタップ'],
+  ['ゲーム数カウンター（液晶左上・打ちながら）','紫ならPHANTOMモード濃厚。ノイズ3回・強ノイズも同じ。サインでタップ'],
+  ['小ウィンドウ（液晶右上・LT非突入の当たり後）','いつもと違えばPHANTOMモード濃厚。即ヤメ注意カードでタップ']]
+ :[
+  ['客待ちデモの右上（空き台）','「ON」なら、トロフィーの出方を店が変えている'],
+  ['ゲーム数カウンター（液晶左上）','紫ならPHANTOMモード濃厚の空き台'],
+  ['「追撃 ホロおみくじ」（カウンターの横）','あれば次の初当りで設定示唆。2kチェックで「あった」'],
+  ['メニュー → リザルト情報 → 初回BONUS履歴','前の人の当たり分も残る。座ったら最初に見る。2kチェックでタップ'],
+  ['小ウィンドウ（液晶右上・LT非突入の当たり後）','いつもと違えばPHANTOMモード濃厚。即ヤメ注意カードでタップ']];
+ return `<div style="max-height:78vh;overflow:auto;margin:-4px -6px;padding:4px 6px">
+ <h2 style="margin:0 0 8px;font-size:18px">台のどこを見るか</h2>
+ <div class="row" style="margin:0 0 4px"><button class="btn s ${mo?'p':''}" data-gd="mo">朝イチ</button><button class="btn s ${mo?'':'p'}" data-gd="mid">途中から</button></div>
+ ${guideMap(mode)}
+ <ol style="margin:0;padding-left:0;list-style:none;display:grid;gap:8px">${rows.map((r,i)=>`<li style="display:flex;gap:10px"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--tl);color:#05201c;display:flex;align-items:center;justify-content:center;font-size:13px">${i+1}</b><span style="font-size:14px"><b>${r[0]}</b><br><span style="color:#c9d6dd">${r[1]}</span></span></li>`).join('')}</ol>
+ <h3 style="margin:14px 0 4px;font-size:15px">2kで続けるか決める</h3>
+ <p class="note" style="margin:0">${mo?'2k（約36回転・ランプは33回転）':'2k（約36回転）'}打つ間に、実戦タブの「2kチェック」を上から順に入力すると、続ける／移動の判断が出ます。示唆はどれも導入前の公表分（濃厚!?の扱い）です。</p>
+ <p class="note">台の形・ボタンやメニューの位置はイメージです（実機のデザインではありません）。メニューの開き方は実機の画面案内に従ってください。</p>
+ <div class="row"><button class="btn p" data-gd="close" style="margin-left:auto">閉じる</button></div></div>`}
 function k2Verdict(s,yen){const H=new Set(s.hints.map(x=>x.id)),k=s.k2||{},has=a=>a.some(x=>H.has(x));
  if(has(['c3','t5','r3']))return ['ok','閉店まで打つ','設定6濃厚の示唆あり'];
  if(has(['c2','t2','t3','t4','r2']))return ['ok','続ける','設定4以上濃厚。設定5・6はトロフィーなどで見分ける'];
@@ -444,7 +490,7 @@ function k2Card(s,t){const k=s.k2||{};if(k.x||s.state!=='normal'||s.hits.length)
   `<div><span>打ちながら：PHANTOMモードのサインを見たらタップ${mo?'（ラムクリア台はPHANTOMモードから。序盤の即ヤメは損）':''}</span>${psBtns()}</div>`;
  const vb=v?`<div class="k2v ${v[0]}${cur<0||v[0]!=='ng'?' hl':''}"><small>2kの判断</small><b>${v[1]}</b><span>${v[2]}</span>${v[0]==='ng'?'<button class="btn s" data-go="hall">ホールタブを見る</button>':''}</div>`
   :`<div class="k2v"><small>2kの判断</small><b>情報を集め中</b><span>2k（約36回転${mo?'・ランプは33回転':''}）まで打って、出た示唆をタップしてください</span></div>`;
- return `<div class="card"><h2>2kチェック（${mo?'朝イチ':'途中から'}）</h2>${vb}<div class="chk">${items}
+ return `<div class="card"><h2>2kチェック（${mo?'朝イチ':'途中から'}）<button class="btn s" data-gd="${mo?'mo':'mid'}" style="float:right;font-size:12px;padding:4px 10px">どこを見る？</button></h2>${vb}<div class="chk">${items}
   <div><span>コンプリート機能あり。1日の払出上限に達すると遊技終了（事前に台から告知）</span></div></div>
   <div class="row" style="margin-top:8px"><button class="btn s" data-k2="close" style="margin-left:auto">このチェックを閉じる</button></div></div>`}
 function playView(){
@@ -691,6 +737,7 @@ document.addEventListener('click',e=>{
   s.cnt=r;if(s.pm==='stock'){s.ls=l;s.lc=''}else if(s.pm==='cash'){s.lc=l;s.ls=''}else{s.lc='';s.ls=''}
   closeM();hit(HB.normal[+b.dataset.hok]);return}
  if(b.dataset.hint){addHint(b.dataset.hint);return}
+ if(b.dataset.gd){const g=b.dataset.gd;if(g==='close'){closeM();return}const m=g==='auto'?((S()&&!S().morning)?'mid':'mo'):g;modal(guideHTML(m));return}
  if(b.dataset.k2){const s=S();s.k2=s.k2||{};const k=b.dataset.k2;if(k==='tsui1')s.k2.tsui=true;else if(k==='tsui0')s.k2.tsui=false;else s.k2[k]=1;save();render();return}
  if(b.dataset.ps){const s=S();const g=PS[b.dataset.ps];s.psig=s.psig||[];s.psig.push({k:b.dataset.ps,t:Date.now()});s.phantom=true;s.warn=null;save();render();toast(g.lv===2?'PHANTOMモード濃厚！ヤメ厳禁':'滞在の可能性アップ。様子を見てから判断を');return}
  if(b.dataset.ph!=null){const s=S();s.phantom=b.dataset.ph==='1';s.warn=null;save();render();toast(s.phantom?'PHANTOMモード濃厚！ヤメ厳禁':'通常の見た目。判断はお任せ');return}

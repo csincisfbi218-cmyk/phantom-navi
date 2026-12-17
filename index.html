@@ -115,6 +115,8 @@ main{padding-top:14px}
 .warn .pc{font:700 52px/1 "Chakra Petch",sans-serif;color:var(--rd);text-shadow:0 0 18px #ff4359aa}
 .ok{border-color:var(--tl);background:linear-gradient(160deg,#0f2b28ee,#0c1116ee)}
 .k2s{transition:background .2s}
+.chk .psg{width:100%}
+.k2h{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.k2h .hint{margin:0}
 .k2s>span>i{font-style:normal;display:inline-flex;width:20px;height:20px;border-radius:50%;background:#ffffff14;color:#9fb0bc;font-size:12px;font-weight:800;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
 .k2s.dn{opacity:.5}.k2s.dn>span>i{background:var(--tl);color:#05201c}
 .k2s.now{background:linear-gradient(90deg,#3fe0cc26,#3fe0cc08)!important;border-left:4px solid var(--tl)!important;box-shadow:0 0 0 1px #3fe0cc66,0 0 18px #3fe0cc33;animation:k2p 1.8s ease-in-out infinite}
@@ -417,6 +419,8 @@ function k2Verdict(s,yen){const H=new Set(s.hints.map(x=>x.id)),k=s.k2||{},has=a
  if(H.has('c6'))return ['mid','ほかの材料で判断','デス・ガン＝設定4否定。設定1は消えない'];
  if(yen>=2000)return ['ng','店の傾向で決める','2kでは材料なし。ホールタブで、設定を入れる日や台なら続ける。そうでなければ移動候補'];
  return null}
+// 2kチェック内で履歴キャラを直接タップ（設定判別タブと同じ記録）
+function hb6(H){return `<div class="k2h">${['c1','c2','c3','c4','c5','c6'].map(id=>{const h=HID[id];return `<button class="hint ${H.has(id)?'on':''}" data-hint="${id}" aria-pressed="${H.has(id)}"><b>${h.l}</b><small>${h.d}</small></button>`}).join('')}</div>`}
 function k2Card(s,t){const k=s.k2||{};if(k.x||s.state!=='normal'||s.hits.length)return '';
  const T=tot(s),bp=+s.bp||250,yen=Math.round(T.cash+(T.stock+T.win)*(1000/bp)),mo=!!s.morning,H=new Set(s.hints.map(x=>x.id));
  const cnt=+s.cnt||0,done=x=>x?'<b class="done">済</b>':'';
@@ -424,19 +428,19 @@ function k2Card(s,t){const k=s.k2||{};if(k.x||s.state!=='normal'||s.hits.length)
  const lampDone=H.has('lr')||H.has('lg')||k.white;
  const v=k2Verdict(s,yen);
  const st=mo?[
-  [histDone,`メニュー → 初回BONUS履歴を見る`,`<button class="btn s" data-go="judge">キャラを記録</button><button class="btn s" data-k2="hist">なし</button>`],
+  [histDone,`メニュー → 初回BONUS履歴を見る`,hb6(H)+`<button class="btn s" data-k2="hist">${k.hist?'なし ✓':'キャラなし'}</button>`],
   [yen>=1000,`1k目：「＋1,000円」をタップ（${fmt(Math.min(yen,1000))}／1,000円）`,`<button class="btn s" data-add="1000">＋1,000円</button>`],
   [yen>=2000,`2k目：もう一度「＋1,000円」（${fmt(Math.min(yen,2000))}／2,000円）`,`<button class="btn s" data-add="1000">＋1,000円</button>`],
   [lampDone,`33回転でCHECK-SIXランプ（<span id="k2c">${cnt}</span>／33回転）`,`<button class="btn s" data-hint="lr" style="border-color:var(--rd)">赤</button><button class="btn s" data-hint="lg" style="border-color:var(--tl)">緑</button><button class="btn s" data-k2="white">白</button>`]
  ]:[
   [k.tsui!=null,`座る前：カウンターの横に「追撃 ホロおみくじ」はあった？`,`<button class="btn s" data-k2="tsui1">${k.tsui?'あった ✓':'あった'}</button><button class="btn s" data-k2="tsui0">${k.tsui===false?'なかった ✓':'なかった'}</button>`],
-  [histDone,`メニュー → 初回BONUS履歴を見る（前の人の分も残る）`,`<button class="btn s" data-go="judge">キャラを記録</button><button class="btn s" data-k2="hist">なし</button>`],
+  [histDone,`メニュー → 初回BONUS履歴を見る（前の人の分も残る）`,hb6(H)+`<button class="btn s" data-k2="hist">${k.hist?'なし ✓':'キャラなし'}</button>`],
   [yen>=1000,`1k目：「＋1,000円」をタップ（${fmt(Math.min(yen,1000))}／1,000円）`,`<button class="btn s" data-add="1000">＋1,000円</button>`],
   [yen>=2000,`2k目：もう一度「＋1,000円」（${fmt(Math.min(yen,2000))}／2,000円）回転数は<span id="k2c">${cnt}</span>`,`<button class="btn s" data-add="1000">＋1,000円</button>`]
  ];
  let last=-1;st.forEach((x,i)=>{if(x[0])last=i});let cur=st.findIndex((x,i)=>i>last&&!x[0]);if(cur<0)cur=st.findIndex(x=>!x[0]);
  const items=st.map((x,i)=>`<div class="k2s ${x[0]?'dn':i===cur?'now':''}"><span><i>${i+1}</i>${i===cur?'<em>いまここ</em>':''}${x[1]} ${x[0]?'<b class="done">済</b>':''}</span>${x[2]}</div>`).join('')+
-  `<div><span>打ちながら：カウンター紫・ノイズ3回・強ノイズは下の「PHANTOMモードのサイン」でタップ${mo?'。ラムクリア台はPHANTOMモードから。序盤の即ヤメは損':''}</span></div>`;
+  `<div><span>打ちながら：PHANTOMモードのサインを見たらタップ${mo?'（ラムクリア台はPHANTOMモードから。序盤の即ヤメは損）':''}</span>${psBtns()}</div>`;
  const vb=v?`<div class="k2v ${v[0]}${cur<0||v[0]!=='ng'?' hl':''}"><small>2kの判断</small><b>${v[1]}</b><span>${v[2]}</span>${v[0]==='ng'?'<button class="btn s" data-go="hall">ホールタブを見る</button>':''}</div>`
   :`<div class="k2v"><small>2kの判断</small><b>情報を集め中</b><span>2k（約36回転${mo?'・ランプは33回転':''}）まで打って、出た示唆をタップしてください</span></div>`;
  return `<div class="card"><h2>2kチェック（${mo?'朝イチ':'途中から'}）</h2>${vb}<div class="chk">${items}

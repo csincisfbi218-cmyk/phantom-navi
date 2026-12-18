@@ -265,6 +265,8 @@ const SET=[1,2,4,5,6];
 const P=[1/229.9,1/225.2,1/219.1,1/208.0,1/189.8];
 const LT=[.5,.508,.522,.544,.575];
 const RATE=[97.5,100.1,107.2,114.9,133.3];
+const BRD=[18.4,17.6,16.5,14.8,12.5];// 暫定ボーダー(4円等価・千円あたり・右の削りなし、導入前の公表値 12/17時点)
+const bprOf=t=>D.evBase==='s1'?250/BRD[0]:t.post.reduce((a,p,i)=>a+p*250/BRD[i],0);// 1回転あたりの期待出玉
 const FS=18;// フェアスタート設計値 千円あたり約18回転。実質出玉(1R=140個)・右の削り0で振分・継続率から計算するとメーカー出玉率と一致
 const NET=b=>Math.round((b||0)*14/15);// 1R=10カウント×15個=150個の払い出しのうち、打ち込んだ10個を引いた実質の増加(1500個→1400個)
 // 通常時振分: 1500 / 450 / 300(LT) / 300(LT非突入)。450は公表値(設定1〜6: 約1/2554・1/2252・1/1825・1/1386・1/1025 → 9.0/10.0/12.0/15.0/18.5%)。
@@ -649,8 +651,8 @@ function segs(s){const t=stats(s);const out=[];let cur=null;
  // 当たりごとの投資: 実戦タブで記録した区切りの投資。古い記録は回転数の比率で割り振る
  const cs=s.seg?out.map(x=>x.c):split(s.inv,out.map(x=>x.r)),ss=s.seg?out.map(x=>x.st):out.map(()=>0),ws=s.seg?out.map(x=>x.w):split(s.win,out.map(x=>x.r));
  const gs=split(g.got+out.reduce((a,x)=>a+x.ls,0),out.map(x=>x.ball));
- // 1回転あたりの期待出玉: メーカー出玉率が千円約18回転で実現する値(実質出玉・右の削り0での振分・継続率からの計算と一致)
- const bpr=(D.evBase==='s1'?RATE[0]:t.rate)/100*250/FS;
+ // 1回転あたりの期待出玉: 暫定ボーダー(等価)から逆算。設定の可能性で重み付け
+ const bpr=bprOf(t);
  return out.map((x,i)=>{
   // 現金・貯玉の途中で当たった残り玉は打っていないので、投資と回収の両方から除く(収支は変わらない)
   const lcY=Math.min(cs[i],Math.round(x.lc*lend)),lcB=Math.round(lcY/ex);
@@ -673,7 +675,7 @@ function toRecs(s){return segs(s).map((x,i)=>({xid:'pbnavi-'+s.id+'-'+i,kind:'pa
 function exportCode(s){return JSON.stringify({type:'pachitaro-sessions',v:2,src:'PHANTOM NAVI',sessions:toRecs(s)})}
 function segView(s){const g=segs(s);const t=stats(s);const ev=g.reduce((a,x)=>a+x.ev,0);
  return `<div class="hg">送られる区切り記録（${g.length}件）</div><div class="log" style="max-height:none">${g.map((x,i)=>`<div><span>${i+1}. ${fmt(x.r)}回転 → ${x.hits?`<b>${x.hits}連</b> ${fmt(x.pay)}発`:'当たりなし（ヤメ）'}</span><span>${x.ev>=0?'+':''}${fmt(x.ev)}円</span></div>`).join('')}</div>
- <p class="note">期待値の合計 <b style="color:${ev>=0?'var(--tl)':'var(--rd)'}">${ev>=0?'+':''}${fmt(ev)}円</b>（回転数 × 1回転あたり${((D.evBase==='s1'?RATE[0]:t.rate)/100*250/FS).toFixed(1)}発 − 打った投資。出玉率${(D.evBase==='s1'?RATE[0]:t.rate).toFixed(1)}%・等価ボーダー約${(FS*100/(D.evBase==='s1'?RATE[0]:t.rate)).toFixed(1)}回で計算した目安）</p><div class="row" style="margin-top:6px"><button class="btn s ${D.evBase!=='s1'?'p':''}" data-evb="est">推定設定で計算</button><button class="btn s ${D.evBase==='s1'?'p':''}" data-evb="s1">設定1で計算（辛め）</button></div><p class="note">1回転あたりの期待出玉は、実質出玉（1R＝140個）と右の削り0で振分・継続率から計算した値で、メーカーの出玉率とそろいます。回転数は実測なので、入賞のぶれは期待値の側に入り、パチ太郎のヒキ強度には大当たりの運だけが残ります。現金・持ち玉は回転数の比率で各区切りに割り振っています。</p>`}
+ <p class="note">期待値の合計 <b style="color:${ev>=0?'var(--tl)':'var(--rd)'}">${ev>=0?'+':''}${fmt(ev)}円</b>（回転数 × 1回転あたり${bprOf(t).toFixed(1)}発 − 打った投資。等価ボーダー約${(250/bprOf(t)).toFixed(1)}回で計算した目安。ボーダーは導入前の暫定値（設定1〜6：18.4／17.6／16.5／14.8／12.5回、右の削りなし）で、正式値が出たら更新します）</p><div class="row" style="margin-top:6px"><button class="btn s ${D.evBase!=='s1'?'p':''}" data-evb="est">推定設定で計算</button><button class="btn s ${D.evBase==='s1'?'p':''}" data-evb="s1">設定1で計算（辛め）</button></div><p class="note">1回転あたりの期待出玉は、実質出玉（1R＝140個）と右の削り0で振分・継続率から計算した値で、メーカーの出玉率とそろいます。回転数は実測なので、入賞のぶれは期待値の側に入り、パチ太郎のヒキ強度には大当たりの運だけが残ります。現金・持ち玉は回転数の比率で各区切りに割り振っています。</p>`}
 function parseStores(txt){const out=[];
  String(txt).split(/\r?\n|(?=PTS1:)/).forEach(l=>{const m=l.trim().match(/^PTS1:(.+)$/);if(!m)return;const f=m[1].split('|');const name=(f[0]||'').trim();if(!name)return;
   const bp=Number(f[1]),ex=Number(f[2]);out.push({name,bp:bp>0?bp:250,ex:ex>0?ex:4,eq:f[3]==='1'})});
